@@ -3626,17 +3626,10 @@ export class Api<
      * @request GET:/api/Branch/GetCollectionBranch
      * @secure
      */
-    branchGetCollectionBranchList: (
-      query?: {
-        /** @format int64 */
-        userId?: number;
-      },
-      params: RequestParams = {},
-    ) =>
+    branchGetCollectionBranchList: (params: RequestParams = {}) =>
       this.request<GeneralResponseOfListOfBranchResponse, any>({
         path: `/api/Branch/GetCollectionBranch`,
         method: "GET",
-        query: query,
         secure: true,
         format: "json",
         ...params,
