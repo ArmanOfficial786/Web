@@ -10,13 +10,9 @@ const branchService = {
     return response.data.data ?? [];
   },
 
-  getCollectionBranches: async (
-    params?: RequestParams,
-  ): Promise<BranchResponse[]> => {
-    const response = await apiClient.api.branchGetCollectionBranchList(
-      undefined,
-      params,
-    );
+  getCollectionBranches: async (): Promise<BranchResponse[]> => {
+    const response =
+      await apiClient.api.branchGetCollectionBranchList(undefined);
     return response.data.data ?? [];
   },
 };
