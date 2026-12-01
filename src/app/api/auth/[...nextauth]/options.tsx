@@ -83,7 +83,7 @@ export const authOptions: AuthOptions = {
           });
           const loginResponse = response.data;
 
-          if (!loginResponse.token || !loginResponse.userId) {
+          if (!loginResponse.token || loginResponse.userId == null) {
             return null;
           }
 
