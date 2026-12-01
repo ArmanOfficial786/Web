@@ -1,9 +1,10 @@
 import Wdyr from "@/app/wdyr";
+import AuthProvider from "@/components/auth/AuthProvider";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import ToastProvider from "@/utilis/ToastProvider";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/contexts/LanguageContext";
-import ToastProvider from "@/utilis/ToastProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,7 +24,9 @@ export default function RootLayout({
       <body className={`${inter.className} m-0 p-0`} suppressHydrationWarning>
         <Wdyr />
         <ToastProvider />
-        <LanguageProvider>{children}</LanguageProvider>
+        <AuthProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </AuthProvider>
       </body>
     </html>
   );
