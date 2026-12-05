@@ -353,9 +353,9 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
     async (branchId: number, collectionCenterId: number) => {
       if (
         !branchId ||
-        branchId === 0 ||
+        branchId === -1 ||
         !collectionCenterId ||
-        collectionCenterId === 0
+        collectionCenterId === -1
       ) {
         setMemberGroupOptions(DEFAULT_SELECT);
         return;

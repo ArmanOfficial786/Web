@@ -478,17 +478,6 @@ export interface DepositStatementRequestDto {
   englishDate?: boolean;
 }
 
-export interface DepositStatementVerificationDto {
-  /** @format int64 */
-  mamDepositStatementVerificationId?: number;
-  verifiedFromDateOnBs?: string | null;
-  verifiedToDateOnBs?: string | null;
-  /** @format date-time */
-  createdOn?: string;
-  verifiedDateBs?: string | null;
-  verifiedBy?: string | null;
-}
-
 export interface DepositStatementVerifyRequestDto {
   /** @format int64 */
   mamAccountOpeningId?: number;
@@ -715,15 +704,6 @@ export interface GeneralResponseOfListOfCollectorResponse {
   statusCode?: number;
   message?: string | null;
   data?: CollectorResponse[] | null;
-  pagination?: Pagination;
-}
-
-export interface GeneralResponseOfListOfDepositStatementVerificationDto {
-  isValid?: boolean;
-  /** @format int32 */
-  statusCode?: number;
-  message?: string | null;
-  data?: DepositStatementVerificationDto[] | null;
   pagination?: Pagination;
 }
 
@@ -1988,7 +1968,7 @@ export interface SavingTypeWiseBalanceRequest {
   memberGroupId?: string | null;
   collectorId?: string | null;
   orderBy?: string | null;
-  isNepali?: boolean;
+  language?: string | null;
   openingBalance?: boolean;
   percentageBalance?: boolean;
   groupByBranch?: boolean;
@@ -3782,28 +3762,6 @@ export class Api<
         format: "json",
         ...params,
       }),
-
-    /**
-     * No description
-     *
-     * @tags Common
-     * @name DepositStatementVerifyHistoryDetail
-     * @request GET:/api/DepositStatementVerify/History/{mamAccountOpeningId}
-     * @secure
-     */
-    depositStatementVerifyHistoryDetail: (
-      mamAccountOpeningId: number,
-      params: RequestParams = {},
-    ) =>
-      this.request<GeneralResponseOfListOfDepositStatementVerificationDto, any>(
-        {
-          path: `/api/DepositStatementVerify/History/${mamAccountOpeningId}`,
-          method: "GET",
-          secure: true,
-          format: "json",
-          ...params,
-        },
-      ),
 
     /**
      * No description
