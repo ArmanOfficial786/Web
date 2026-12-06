@@ -1855,6 +1855,7 @@ export interface SavingAcWiseBalanceRequest {
   enableCollectionCenter?: boolean;
   enableGroup?: boolean;
   sameCompanyName?: boolean;
+  visualReport?: boolean;
 }
 
 export interface SavingAccountClosedRequestDto {
@@ -6748,25 +6749,6 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags MemberAccount/SavingAccWiseReport
-     * @name SavingAcWiseBalanceReportProgressiveDetail
-     * @request GET:/api/SavingACWiseBalanceReport/progressive/{jobId}
-     * @secure
-     */
-    savingAcWiseBalanceReportProgressiveDetail: (
-      jobId: string,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/SavingACWiseBalanceReport/progressive/${jobId}`,
-        method: "GET",
-        secure: true,
         ...params,
       }),
 
