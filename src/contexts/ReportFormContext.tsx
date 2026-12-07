@@ -6,6 +6,7 @@ import famClearanceStatusService from "@/services/Asset/FamClearanceStatusServic
 import branchService from "@/services/Common/BranchService";
 import { collectionCenterService } from "@/services/Common/CollectionCenterService";
 import collectorService from "@/services/Common/CollectorService";
+import depositeMethodTypeService from "@/services/Common/DepositeMethodType";
 import depositeTypeService from "@/services/Common/DepositeType";
 import fiscalYearBsService from "@/services/Common/FiscalYearBSService";
 import lmtLoanMasterlistService from "@/services/Common/LmtLoanMasterService";
@@ -36,6 +37,7 @@ import {
   BranchResponse,
   CollectionCenterResponseDto,
   CollectorResponse,
+  DepositeMethodTypeResponse,
   DepositTypeResponse,
   FamAssetNameLookupDto,
   FamClearanceStatusLookupDto,
@@ -95,6 +97,8 @@ interface ReportFormContextType {
   fetchSoleMemberGroups: (branchId: number) => Promise<void>;
   depositTypeOptions: SelectOption[];
   fetchDepositTypes: () => Promise<void>;
+  depositMethodTypeOptions: SelectOption[];
+  fetchDepositMethodTypes: () => Promise<void>;
   collectorOptions: SelectOption[];
   fetchCollectors: (userId: number) => Promise<void>;
 
@@ -186,6 +190,8 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
     useState<SelectOption[]>(DEFAULT_SELECT);
   const [depositTypeOptions, setDepositTypeOptions] =
     useState<SelectOption[]>(DEFAULT_SELECT);
+  const [depositMethodTypeOptions, setDepositMethodTypeOptions] =
+    useState<SelectOption[]>(DEFAULT_SELECT);
   const [collectorOptions, setCollectorOptions] =
     useState<SelectOption[]>(DEFAULT_SELECT);
   const [loanMasterListOptions, setLoanMasterListOptions] =
@@ -243,6 +249,7 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
     useState<SelectOption[]>(DEFAULT_SELECT);
 
   const branchFetchedRef = useRef(false);
+  const depositMethodTypeFetchedRef = useRef(false);
   const depositeTypeRef = useRef(false);
   const searchGenerationRef = useRef(0);
   const loanMasterListFetchedRef = useRef(false);
@@ -408,6 +415,24 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
       setDepositTypeOptions([{ id: -1, name: "-- Select --" }, ...mapped]);
     } catch {
       depositeTypeRef.current = false;
+    }
+  }, []);
+  const fetchDepositMethodTypes = useCallback(async () => {
+    if (depositMethodTypeFetchedRef.current) return;
+    depositMethodTypeFetchedRef.current = true;
+    try {
+      const res: DepositeMethodTypeResponse[] =
+        await depositeMethodTypeService.getAll();
+      const mapped = res.map((depositMethodType) => ({
+        id: depositMethodType.depositeMethodTypeId ?? -1,
+        name: depositMethodType.depositeMethodTypeName ?? "",
+      }));
+      setDepositMethodTypeOptions([
+        { id: -1, name: "-- Select --" },
+        ...mapped,
+      ]);
+    } catch {
+      depositMethodTypeFetchedRef.current = false;
     }
   }, []);
 
@@ -792,6 +817,8 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
       fetchAssets,
       clearanceStatusOptions,
       fetchClearanceStatus,
+      depositMethodTypeOptions,
+      fetchDepositMethodTypes,
     }),
     [
       memberLookUp,
@@ -848,6 +875,8 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
       fetchAssets,
       clearanceStatusOptions,
       fetchClearanceStatus,
+      depositMethodTypeOptions,
+      fetchDepositMethodTypes,
     ],
   );
 

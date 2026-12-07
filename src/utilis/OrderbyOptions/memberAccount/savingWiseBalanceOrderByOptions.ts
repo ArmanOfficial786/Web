@@ -1,5 +1,5 @@
-import { defineOrderByOptions } from "../DefineOrderByOptions";
 import type { OrderByOption } from "../DefineOrderByOptions";
+import { defineOrderByOptions } from "../DefineOrderByOptions";
 
 export const savingWiseBalanceOrderByOptions = defineOrderByOptions([
   { key: "memberName", label: "Member Name" },
@@ -205,7 +205,6 @@ export const savingAccountClosedOrderByOptions = defineOrderByOptions([
   { key: "closeAmount", label: "Close Amount" },
 ] as const);
 
-
 export const fixedDepositInterestTransferOrderByOptions = defineOrderByOptions([
   { key: "memberId", label: "Member Id" },
   { key: "memberName", label: "member Name" },
@@ -254,7 +253,6 @@ export const interestAndTaxPostedOrderByOptions = defineOrderByOptions([
   { key: "tax", label: "Tax" },
   { key: "netBalance", label: "Net Balance" },
 ] as const);
-
 
 export const collectorWiseCommissionOrderByOptions = defineOrderByOptions([
   { key: "memberId", label: "Member Id" },
@@ -322,6 +320,15 @@ export const chequeBookWithdrawalOrderByOptions = defineOrderByOptions([
   { key: "status", label: "Status" },
 ] as const);
 
+export const regularSavingDueInstallmentOrderByOptions = defineOrderByOptions([
+  { key: "memberId", label: "Member Id" },
+  { key: "memberName", label: "Member Name" },
+  { key: "accountNo", label: "Account No" },
+  { key: "installmentType", label: "Installment Type" },
+  { key: "count", label: "Count" },
+  { key: "installmentAmount", label: "Installment Amount" },
+  { key: "totalDueAmount", label: "Total Due Amount" },
+] as const);
 
 export type SavingWiseBalanceOrderByReportKey =
   | "saving-wise-balance-report"
@@ -358,7 +365,8 @@ export type SavingWiseBalanceOrderByReportKey =
   | "collector-wise-visit-report"
   | "cheque-book-issue-report"
   | "cheque-book-lost-report"
-  | "cheque-book-withdrawal-report";
+  | "cheque-book-withdrawal-report"
+  | "regular-saving-due-installment-report";
 
 export const savingWiseBalanceOrderByOptionsMap: Record<
   SavingWiseBalanceOrderByReportKey,
@@ -405,4 +413,6 @@ export const savingWiseBalanceOrderByOptionsMap: Record<
   "cheque-book-issue-report": chequeBookIssueOrderByOptions,
   "cheque-book-lost-report": chequeBookLostOrderByOptions,
   "cheque-book-withdrawal-report": chequeBookWithdrawalOrderByOptions,
+  "regular-saving-due-installment-report":
+    regularSavingDueInstallmentOrderByOptions,
 };

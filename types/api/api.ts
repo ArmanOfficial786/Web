@@ -522,6 +522,12 @@ export interface DepositWithdrawMaxAmountRangeRequest {
   visualReport?: boolean;
 }
 
+export interface DepositeMethodTypeResponse {
+  /** @format int32 */
+  depositeMethodTypeId?: number;
+  depositeMethodTypeName?: string | null;
+}
+
 export interface DetailTrialBalanceRequest {
   fromDate?: string | null;
   toDate?: string | null;
@@ -713,6 +719,15 @@ export interface GeneralResponseOfListOfDepositTypeResponse {
   statusCode?: number;
   message?: string | null;
   data?: DepositTypeResponse[] | null;
+  pagination?: Pagination;
+}
+
+export interface GeneralResponseOfListOfDepositeMethodTypeResponse {
+  isValid?: boolean;
+  /** @format int32 */
+  statusCode?: number;
+  message?: string | null;
+  data?: DepositeMethodTypeResponse[] | null;
   pagination?: Pagination;
 }
 
@@ -1730,6 +1745,22 @@ export interface RatioAnalysisRequest {
   enable1to30Days?: boolean;
   isTotalOnly?: boolean;
   sameCompanyName?: boolean;
+  visualReport?: boolean;
+}
+
+export interface RegularSavingDueInstallmentRequest {
+  tillDate?: string | null;
+  branchSelected?: string | null;
+  branchName?: string | null;
+  /** @format int64 */
+  depositTypeId?: number;
+  /** @format int32 */
+  depositMethodTypeId?: number;
+  installmentAmount?: string | null;
+  /** @format int64 */
+  collectorId?: number;
+  orderBy?: string | null;
+  includeInterest?: boolean;
   visualReport?: boolean;
 }
 
@@ -3723,6 +3754,23 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Common
+     * @name DepositeMethodTypeGetDepositeMethodTypeList
+     * @request GET:/api/DepositeMethodType/getDepositeMethodType
+     * @secure
+     */
+    depositeMethodTypeGetDepositeMethodTypeList: (params: RequestParams = {}) =>
+      this.request<GeneralResponseOfListOfDepositeMethodTypeResponse, any>({
+        path: `/api/DepositeMethodType/getDepositeMethodType`,
+        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -6718,6 +6766,32 @@ export class Api<
     ) =>
       this.request<void, any>({
         path: `/api/MemberSummary`,
+        method: "POST",
+        query: query,
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags MemberAccount/SavingAccWiseReport
+     * @name RegularSavingDueInstallmentCreate
+     * @request POST:/api/RegularSavingDueInstallment
+     * @secure
+     */
+    regularSavingDueInstallmentCreate: (
+      data: RegularSavingDueInstallmentRequest,
+      query?: {
+        /** @default "VIEW" */
+        format?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/RegularSavingDueInstallment`,
         method: "POST",
         query: query,
         body: data,

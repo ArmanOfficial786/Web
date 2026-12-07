@@ -89,6 +89,10 @@ export const MENU: MenuNode[] = [
         route: "/MemberAc/SavingAcWiseReport/SavingTypeWiseBalance",
       },
       {
+        label: "Regular/Term Saving Due Installment Report",
+        route: "/MemberAc/SavingAcWiseReport/RegularSavingDueInstallmentReport",
+      },
+      {
         label: "SavingTypeWiseIndividualBalance",
         route: "/MemberAc/SavingAcWiseReport/SavingTypeWiseIndividualBalance",
       },
@@ -196,7 +200,6 @@ export const MENU: MenuNode[] = [
         route: "/MemberAc/OtherReports/SavingInterestLogReport",
       },
 
-
       {
         label: "Fixed Deposit Interest Transfer Report",
         route:
@@ -267,7 +270,6 @@ export const MENU: MenuNode[] = [
         label: "CollectorWiseVisitReport",
         route: "/MemberAc/CollectorDetailReport/CollectorWiseVisitReport",
       },
-
 
       {
         label: "ChequeBookIssueReport",
@@ -602,7 +604,6 @@ export const MENU: MenuNode[] = [
     ],
   },
 
-
   {
     type: "parent-reports",
     icon: ShareIcon,
@@ -767,7 +768,6 @@ export const MENU: MenuNode[] = [
     ],
   },
 ];
-
 
 export function getFolderSegment(route: string): string {
   const segments = route.split("/").filter(Boolean);
