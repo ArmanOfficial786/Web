@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
+import LinearProgress from "@mui/material/LinearProgress";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useRef } from "react";
 import type {
@@ -40,6 +41,7 @@ interface MemberSummaryFormProps {
   control: Control<MemberSummaryFormValues>;
   handleSubmit: UseFormHandleSubmit<MemberSummaryFormValues>;
   onSubmit: SubmitHandler<MemberSummaryFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<MemberSummaryFormValues>;
   reset: UseFormReset<MemberSummaryFormValues>;
   reportState: MemberSummaryResponseExtended;
@@ -51,20 +53,22 @@ function MemberSummaryForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: MemberSummaryFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -200,6 +204,8 @@ function MemberSummaryForm({
               control={control}
               name="orderBy"
               reportKey="member-summary-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -229,6 +235,7 @@ function MemberSummaryForm({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -243,6 +250,7 @@ function MemberSummaryForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

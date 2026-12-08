@@ -25,6 +25,8 @@ export interface SavingTypeWiseIndividualBalanceFormValues extends Omit<
 export interface SavingTypeWiseIndividualBalanceResponseExtended {
   pdfData?: string;
   isLoading: boolean;
+  isSorting?: boolean;
+  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -117,22 +119,33 @@ export default function SavingTypeWiseIndividualBalancePage() {
   );
 
   const callApi = useCallback(
-    (request: SavingTypeWiseIndividualBalanceRequest, format: string) =>
-      memberAccountService.api.savingTypeWiseIndividualBalanceCreate(request, {
-        format,
-      }),
+    (
+      request: SavingTypeWiseIndividualBalanceRequest,
+      format: string,
+      silentSuccess = false,
+    ) =>
+      memberAccountService.api.savingTypeWiseIndividualBalanceCreate(
+        request,
+        { format },
+        { silentSuccess },
+      ),
     [],
   );
 
   const fetchReport = useCallback(
-    async (request: SavingTypeWiseIndividualBalanceRequest) => {
+    async (
+      request: SavingTypeWiseIndividualBalanceRequest,
+      options?: { quiet?: boolean },
+    ) => {
+      const quiet = options?.quiet ?? false;
       setReportState((prev) => {
+        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true };
+        return { isLoading: true, shouldScroll: false };
       });
 
       try {
-        const res = await callApi(request, "VIEW");
+        const res = await callApi(request, "VIEW", quiet);
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -148,9 +161,22 @@ export default function SavingTypeWiseIndividualBalancePage() {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState({ isLoading: false, pdfData, pagination });
+        setReportState((prev) => {
+          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
+          return {
+            isLoading: false,
+            isSorting: false,
+            pdfData,
+            pagination,
+            shouldScroll: !quiet,
+          };
+        });
       } catch (err) {
-        setReportState({ isLoading: false });
+        setReportState((prev) =>
+          quiet
+            ? { ...prev, isLoading: false, isSorting: false }
+            : { isLoading: false },
+        );
         throw err;
       }
     },
@@ -196,6 +222,14 @@ export default function SavingTypeWiseIndividualBalancePage() {
       [fetchReport, toRequest],
     );
 
+  const handleSortChange = useCallback(
+    async (orderBy: string) => {
+      if (!lastRequest) return;
+      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+    },
+    [lastRequest, fetchReport],
+  );
+
   useEffect(() => {
     return () => {
       setReportState((prev) => {
@@ -210,6 +244,7 @@ export default function SavingTypeWiseIndividualBalancePage() {
       control={control}
       handleSubmit={handleSubmit}
       onSubmit={onSubmit}
+      onSortChange={handleSortChange}
       setValue={setValue}
       reset={reset}
       reportState={reportState}

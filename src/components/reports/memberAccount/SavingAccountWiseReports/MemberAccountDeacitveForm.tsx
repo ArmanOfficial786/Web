@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useRef } from "react";
@@ -45,6 +46,7 @@ interface MemberAccountDeactiveFormProps {
   control: Control<MemberAccountDeactiveFormValues>;
   handleSubmit: UseFormHandleSubmit<MemberAccountDeactiveFormValues>;
   onSubmit: SubmitHandler<MemberAccountDeactiveFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<MemberAccountDeactiveFormValues>;
   reset: UseFormReset<MemberAccountDeactiveFormValues>;
   reportState: MemberAccountDeactiveResponseExtended;
@@ -56,20 +58,22 @@ function MemberAccountDeactiveForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: MemberAccountDeactiveFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -184,6 +188,8 @@ function MemberAccountDeactiveForm({
               control={control}
               name="orderBy"
               reportKey="member-account-deactive-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -213,6 +219,7 @@ function MemberAccountDeactiveForm({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -227,6 +234,7 @@ function MemberAccountDeactiveForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

@@ -494,6 +494,7 @@ export interface DepositTypeResponse {
 }
 
 export interface DepositUnverifiedRequest {
+  orderBy?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   memberId?: string | null;
@@ -502,13 +503,12 @@ export interface DepositUnverifiedRequest {
   branchName?: string | null;
   depositTypeId?: string | null;
   collectorId?: string | null;
-  orderBy?: string | null;
   reportType?: string | null;
-  sameCompanyName?: boolean;
   visualReport?: boolean;
 }
 
 export interface DepositWithdrawMaxAmountRangeRequest {
+  orderBy?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   branchIds?: string | null;
@@ -517,7 +517,6 @@ export interface DepositWithdrawMaxAmountRangeRequest {
   transactionType?: number;
   /** @format double */
   amount?: number;
-  orderBy?: string | null;
   sameCompanyName?: boolean;
   visualReport?: boolean;
 }
@@ -1400,6 +1399,7 @@ export interface MaturedLoanRequestDto {
 }
 
 export interface MemberAccountDeactiveRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
@@ -1409,12 +1409,12 @@ export interface MemberAccountDeactiveRequest {
   /** @format int64 */
   typeId?: number;
   isActive?: boolean;
-  orderBy?: string | null;
   sameCompanyName?: boolean;
   visualReport?: boolean;
 }
 
 export interface MemberAccountDetailNoRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
@@ -1426,12 +1426,12 @@ export interface MemberAccountDetailNoRequest {
   savingTypeId?: string | null;
   shareTypeId?: string | null;
   loanTypeId?: string | null;
-  orderBy?: string | null;
   sameCompanyName?: boolean;
   visualReport?: boolean;
 }
 
 export interface MemberAccountDetailRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
@@ -1448,7 +1448,6 @@ export interface MemberAccountDetailRequest {
   enableCollectionCenterGroup?: boolean;
   enableMemberGroupGroup?: boolean;
   sameCompanyName?: boolean;
-  orderBy?: string | null;
   selectedColumns?: string[] | null;
   visualReport?: boolean;
 }
@@ -1564,6 +1563,7 @@ export interface MemberLookUpDtos {
 }
 
 export interface MemberPenaltyDepositWithdrawRequest {
+  orderBy?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   branchIds?: string | null;
@@ -1572,7 +1572,6 @@ export interface MemberPenaltyDepositWithdrawRequest {
   transactionType?: number;
   /** @format double */
   amount?: number;
-  orderBy?: string | null;
   sameCompanyName?: boolean;
   visualReport?: boolean;
 }
@@ -1585,6 +1584,7 @@ export interface MemberSelectedDto {
 }
 
 export interface MemberSummaryRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
@@ -1593,7 +1593,6 @@ export interface MemberSummaryRequest {
   enableCollectionCenterGroup?: boolean;
   enableMemberGroupGroup?: boolean;
   sameCompanyName?: boolean;
-  orderBy?: string | null;
   visualReport?: boolean;
 }
 
@@ -1749,6 +1748,7 @@ export interface RatioAnalysisRequest {
 }
 
 export interface RegularSavingDueInstallmentRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   branchSelected?: string | null;
   branchName?: string | null;
@@ -1759,7 +1759,6 @@ export interface RegularSavingDueInstallmentRequest {
   installmentAmount?: string | null;
   /** @format int64 */
   collectorId?: number;
-  orderBy?: string | null;
   includeInterest?: boolean;
   visualReport?: boolean;
 }
@@ -1847,10 +1846,10 @@ export interface ReserveMasterRequestDto {
 }
 
 export interface SMSCategoryRequest {
+  orderBy?: string | null;
   branchId?: string | null;
   branchName?: string | null;
   smsCategoryId?: string | null;
-  orderBy?: string | null;
   visualReport?: boolean;
 }
 
@@ -1870,13 +1869,13 @@ export interface SalaryTransactionRequestDto {
 }
 
 export interface SavingAcWiseBalanceRequest {
+  orderBy?: string | null;
   tillDate?: string | null;
   /** @format int64 */
   depositId?: number;
   branchSelected?: string | null;
   branchName?: string | null;
   status?: string | null;
-  orderBy?: string | null;
   /** @format int64 */
   collectorId?: number;
   /** @format int64 */
@@ -1992,6 +1991,7 @@ export interface SavingTransferRequestDto {
 }
 
 export interface SavingTypeWiseBalanceRequest {
+  orderBy?: string | null;
   fromDate?: string | null;
   toDate?: string | null;
   branchId?: string | null;
@@ -1999,7 +1999,6 @@ export interface SavingTypeWiseBalanceRequest {
   collectionCenterId?: string | null;
   memberGroupId?: string | null;
   collectorId?: string | null;
-  orderBy?: string | null;
   language?: string | null;
   openingBalance?: boolean;
   percentageBalance?: boolean;

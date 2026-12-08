@@ -101,7 +101,7 @@ export const MENU: MenuNode[] = [
         route: "/MemberAc/SavingAcWiseReport/SMSCategoryReport",
       },
       {
-        label: "DepositeUnverifiedReport",
+        label: "Deposite Verified/Unverified Report",
         route: "/MemberAc/SavingAcWiseReport/DepositeUnverifiedReport",
       },
       {

@@ -8,14 +8,14 @@ export const savingWiseBalanceOrderByOptions = defineOrderByOptions([
   { key: "interestRate", label: "Interest Rate" },
   { key: "deposit", label: "Deposit" },
   { key: "withdrawl", label: "Withdrawal" },
-  { key: "balance", label: "Withdrawal" },
+  { key: "balance", label: "Balance" },
 ] as const);
 
 export const savingTypeWiseBalanceOrderByOptions = defineOrderByOptions([
   { key: "savingType", label: "Saving Type" },
   { key: "deposit", label: "Deposit" },
   { key: "withdrawl", label: "Withdrawal" },
-  { key: "balance", label: "Withdrawal" },
+  { key: "balance", label: "Balance" },
 ] as const);
 
 export const smsCategoryOrderByOptions = defineOrderByOptions([

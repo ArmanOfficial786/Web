@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -45,6 +46,7 @@ interface DepositWithdrawMaxAmountRangeFormProps {
   control: Control<DepositWithdrawMaxAmountRangeFormValues>;
   handleSubmit: UseFormHandleSubmit<DepositWithdrawMaxAmountRangeFormValues>;
   onSubmit: SubmitHandler<DepositWithdrawMaxAmountRangeFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<DepositWithdrawMaxAmountRangeFormValues>;
   reset: UseFormReset<DepositWithdrawMaxAmountRangeFormValues>;
   reportState: DepositWithdrawMaxAmountRangeResponseExtended;
@@ -56,12 +58,14 @@ function DepositWithdrawMaxAmountRangeForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: DepositWithdrawMaxAmountRangeFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -69,10 +73,10 @@ function DepositWithdrawMaxAmountRangeForm({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -169,6 +173,8 @@ function DepositWithdrawMaxAmountRangeForm({
               control={control}
               name="orderBy"
               reportKey="deposit-withdraw-max-amount-range-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -198,6 +204,7 @@ function DepositWithdrawMaxAmountRangeForm({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -212,6 +219,7 @@ function DepositWithdrawMaxAmountRangeForm({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

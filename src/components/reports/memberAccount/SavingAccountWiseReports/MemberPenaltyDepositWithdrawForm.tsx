@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -46,6 +47,7 @@ interface MemberPenaltyDepositWithdrawFormProps {
   control: Control<MemberPenaltyDepositWithdrawFormValues>;
   handleSubmit: UseFormHandleSubmit<MemberPenaltyDepositWithdrawFormValues>;
   onSubmit: SubmitHandler<MemberPenaltyDepositWithdrawFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<MemberPenaltyDepositWithdrawFormValues>;
   reset: UseFormReset<MemberPenaltyDepositWithdrawFormValues>;
   reportState: MemberPenaltyDepositWithdrawResponseExtended;
@@ -57,20 +59,22 @@ function MemberPenaltyDepositWithdrawForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: MemberPenaltyDepositWithdrawFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -167,6 +171,8 @@ function MemberPenaltyDepositWithdrawForm({
               control={control}
               name="orderBy"
               reportKey="member-penalty-deposit-withdraw-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -196,6 +202,7 @@ function MemberPenaltyDepositWithdrawForm({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -210,6 +217,7 @@ function MemberPenaltyDepositWithdrawForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

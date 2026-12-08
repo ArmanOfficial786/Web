@@ -2,6 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useRef } from "react";
@@ -19,10 +20,10 @@ import type {
 } from "@/app/(home)/(sidebar)/MemberAc/SavingAcWiseReport/SavingTypeWiseIndividualBalance/page";
 import Preloader from "@/components/PreLoader/preloader";
 import CheckboxInput from "@/components/form/CheckboxInput";
-import BranchNameField from "@/components/reportForm/Common/BranchNameField";
 import ClearFormButton from "@/components/reportForm/Common/ClearFormButton";
 import CollectionCenterField from "@/components/reportForm/Common/CollectionCenter";
 import DateFields from "@/components/reportForm/Common/DateFiels";
+import OfficeNameField from "@/components/reportForm/Common/OfficeNameField";
 import OrderByField from "@/components/reportForm/Common/OrderByFields";
 import ReportIframe from "@/components/reportForm/Common/ReportIframe";
 import ReportNavigation, {
@@ -38,6 +39,7 @@ interface SavingTypeWiseIndividualBalanceFormProps {
   control: Control<SavingTypeWiseIndividualBalanceFormValues>;
   handleSubmit: UseFormHandleSubmit<SavingTypeWiseIndividualBalanceFormValues>;
   onSubmit: SubmitHandler<SavingTypeWiseIndividualBalanceFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<SavingTypeWiseIndividualBalanceFormValues>;
   reset: UseFormReset<SavingTypeWiseIndividualBalanceFormValues>;
   reportState: SavingTypeWiseIndividualBalanceResponseExtended;
@@ -49,12 +51,14 @@ function SavingTypeWiseIndividualBalanceForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: SavingTypeWiseIndividualBalanceFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
   const scrollToReport = () =>
@@ -85,7 +89,7 @@ function SavingTypeWiseIndividualBalanceForm({
             variant="h6"
             sx={{ color: "primary.main", fontWeight: 600, fontSize: 16 }}
           >
-            Saving Type Wise Balance Report
+            Saving Type Wise Individual Balance Report
           </Typography>
           <Divider sx={{ mb: 0.5 }} />
 
@@ -103,9 +107,8 @@ function SavingTypeWiseIndividualBalanceForm({
               gap: 2,
             }}
           >
-            <BranchNameField<SavingTypeWiseIndividualBalanceFormValues>
+            <OfficeNameField<SavingTypeWiseIndividualBalanceFormValues>
               control={control}
-              setValue={setValue}
               branchFieldName="branchId"
             />
 
@@ -240,6 +243,8 @@ function SavingTypeWiseIndividualBalanceForm({
               control={control}
               name="orderBy"
               reportKey="saving-type-wise-balance-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
             <Box
               display="flex"
@@ -262,6 +267,7 @@ function SavingTypeWiseIndividualBalanceForm({
         </Paper>
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -276,6 +282,7 @@ function SavingTypeWiseIndividualBalanceForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

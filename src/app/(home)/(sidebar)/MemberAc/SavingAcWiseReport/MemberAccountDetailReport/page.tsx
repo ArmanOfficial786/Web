@@ -28,6 +28,8 @@ export interface MemberAccountDetailFormValues extends Omit<
 export interface MemberAccountDetailResponseExtended {
   pdfData?: string;
   isLoading: boolean;
+  isSorting?: boolean;
+  shouldScroll?: boolean;
   totalPages: number;
   currentPage: number;
 }
@@ -75,6 +77,8 @@ const schema: yup.ObjectSchema<MemberAccountDetailFormValues> = yup
 const INITIAL_STATE: MemberAccountDetailResponseExtended = {
   isLoading: false,
   pdfData: undefined,
+  isSorting: false,
+  shouldScroll: false,
   totalPages: 1,
   currentPage: 1,
 };
@@ -153,10 +157,16 @@ export default function MemberAccountDetailPage() {
   );
 
   const callApi = useCallback(
-    (request: MemberAccountDetailRequest, format: string) =>
-      memberAccountService.api.memberAccountDetailCreate(request, {
-        format,
-      }),
+    (
+      request: MemberAccountDetailRequest,
+      format: string,
+      silentSuccess = false,
+    ) =>
+      memberAccountService.api.memberAccountDetailCreate(
+        request,
+        { format },
+        { silentSuccess },
+      ),
     [],
   );
 
@@ -167,34 +177,64 @@ export default function MemberAccountDetailPage() {
   }, []);
 
   const fetchReport = useCallback(
-    async (request: MemberAccountDetailRequest): Promise<void> => {
-      setReportState({
-        isLoading: true,
-        pdfData: undefined,
-        totalPages: 1,
-        currentPage: 1,
-      });
+    async (
+      request: MemberAccountDetailRequest,
+      options?: { quiet?: boolean },
+    ): Promise<void> => {
+      const quiet = options?.quiet ?? false;
+      setReportState((prev) =>
+        quiet
+          ? { ...prev, isSorting: true }
+          : {
+              isLoading: true,
+              isSorting: false,
+              pdfData: undefined,
+              totalPages: 1,
+              currentPage: 1,
+              shouldScroll: false,
+            },
+      );
       try {
-        const response = await callApi(request, "VIEW");
+        const response = await callApi(request, "VIEW", quiet);
         const pdfData = await getHtmlString(response);
         setLastRequest(request);
         setReportState({
           isLoading: false,
+          isSorting: false,
           pdfData,
           totalPages: 1,
           currentPage: 1,
+          shouldScroll: !quiet,
         });
         setRenderKey((k) => k + 1);
-        reset((prev) => ({ ...prev, memberId: null, memberName: "" }), {
-          keepValues: true,
-        });
+        if (!quiet) {
+          reset((prev) => ({ ...prev, memberId: null, memberName: "" }), {
+            keepValues: true,
+          });
+        }
       } catch (err) {
         console.error("fetchReport error:", err);
-        setReportState(INITIAL_STATE);
-        toast.error("Failed to load report.");
+        if (quiet) {
+          setReportState((prev) => ({
+            ...prev,
+            isLoading: false,
+            isSorting: false,
+          }));
+        } else {
+          setReportState(INITIAL_STATE);
+          toast.error("Failed to load report.");
+        }
       }
     },
     [callApi, getHtmlString, reset],
+  );
+
+  const handleSortChange = useCallback(
+    async (orderBy: string): Promise<void> => {
+      if (!lastRequest) return;
+      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+    },
+    [lastRequest, fetchReport],
   );
 
   const handleDownload = useCallback(
@@ -250,6 +290,7 @@ export default function MemberAccountDetailPage() {
       control={control}
       handleSubmit={handleSubmit}
       onSubmit={onSubmit}
+      onSortChange={handleSortChange}
       setValue={setValue}
       reset={reset}
       reportState={reportState}

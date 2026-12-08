@@ -25,6 +25,8 @@ import {
 export interface RegularSavingDueInstallmentResponseExtended {
   pdfData?: string;
   isLoading: boolean;
+  isSorting?: boolean;
+  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -99,21 +101,32 @@ function RegularSavingDueInstallmentPage(): React.ReactElement {
   );
 
   const callApi = useCallback(
-    (request: RegularSavingDueInstallmentRequest, format: string) =>
-      memberAccountService.api.regularSavingDueInstallmentCreate(request, {
-        format,
-      }),
+    (
+      request: RegularSavingDueInstallmentRequest,
+      format: string,
+      silentSuccess = false,
+    ) =>
+      memberAccountService.api.regularSavingDueInstallmentCreate(
+        request,
+        { format },
+        { silentSuccess },
+      ),
     [],
   );
 
   const fetchReport = useCallback(
-    async (request: RegularSavingDueInstallmentRequest): Promise<void> => {
+    async (
+      request: RegularSavingDueInstallmentRequest,
+      options?: { quiet?: boolean },
+    ): Promise<void> => {
+      const quiet = options?.quiet ?? false;
       setReportState((prev) => {
+        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true };
+        return { isLoading: true, shouldScroll: false };
       });
       try {
-        const res = await callApi(request, "VIEW");
+        const res = await callApi(request, "VIEW", quiet);
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -129,12 +142,33 @@ function RegularSavingDueInstallmentPage(): React.ReactElement {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState({ isLoading: false, pdfData, pagination });
+        setReportState((prev) => {
+          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
+          return {
+            isLoading: false,
+            isSorting: false,
+            pdfData,
+            pagination,
+            shouldScroll: !quiet,
+          };
+        });
       } catch {
-        setReportState((prev) => ({ ...prev, isLoading: false }));
+        setReportState((prev) => ({
+          ...prev,
+          isLoading: false,
+          isSorting: false,
+        }));
       }
     },
     [callApi],
+  );
+
+  const handleSortChange = useCallback(
+    async (orderBy: string): Promise<void> => {
+      if (!lastRequest) return;
+      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+    },
+    [lastRequest, fetchReport],
   );
 
   const handleDownload = useCallback(
@@ -200,6 +234,7 @@ function RegularSavingDueInstallmentPage(): React.ReactElement {
       control={control}
       handleSubmit={handleSubmit}
       onSubmit={onSubmit}
+      onSortChange={handleSortChange}
       setValue={setValue}
       reportState={reportState}
       onPageChange={handlePageChange}

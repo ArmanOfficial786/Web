@@ -22,6 +22,7 @@ interface TextInputPropType {
   error?: boolean;
   helperText?: string;
   onOpen?: (() => void | Promise<void>) | null;
+  onValueChange?: (value: string | number) => void;
 }
 
 export default function DropDown({
@@ -34,6 +35,7 @@ export default function DropDown({
   error,
   helperText,
   onOpen,
+  onValueChange,
 }: TextInputPropType) {
   if (isObjEmpty(control)) {
     return (
@@ -98,6 +100,10 @@ export default function DropDown({
               displayEmpty
               onOpen={onOpen ?? undefined}
               {...restFieldOpts}
+              onChange={(event) => {
+                restFieldOpts.onChange(event);
+                onValueChange?.(event.target.value as string | number);
+              }}
             >
               {options.map((op) => (
                 <MenuItem key={op.id} value={op.id}>

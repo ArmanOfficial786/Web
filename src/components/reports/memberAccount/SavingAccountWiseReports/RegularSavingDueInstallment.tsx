@@ -16,7 +16,14 @@ import Collector from "@/components/reportForm/MemberAccount/Collector";
 import DepositMethodType from "@/components/reportForm/MemberAccount/DepositMethodType";
 import DepositType from "@/components/reportForm/MemberAccount/DepositType";
 import FieldRow from "@/utilis/FieldRow";
-import { Box, Divider, Paper, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Divider,
+  LinearProgress,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 import React, { useEffect, useRef } from "react";
 import {
   Controller,
@@ -43,6 +50,7 @@ interface RegularSavingDueInstallmentProps {
   control: Control<RegularSavingDueInstallmentFormValues>;
   handleSubmit: UseFormHandleSubmit<RegularSavingDueInstallmentFormValues>;
   onSubmit: SubmitHandler<RegularSavingDueInstallmentFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<RegularSavingDueInstallmentFormValues>;
   reportState: RegularSavingDueInstallmentResponseExtended;
   onPageChange: (page: number) => void;
@@ -64,12 +72,14 @@ function RegularSavingDueInstallment({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: RegularSavingDueInstallmentProps) {
-  const { isLoading, pdfData, pagination } = reportState;
+  const { isLoading, isSorting, shouldScroll, pdfData, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -77,10 +87,10 @@ function RegularSavingDueInstallment({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -198,6 +208,8 @@ function RegularSavingDueInstallment({
               control={control}
               name="orderBy"
               reportKey="regular-saving-due-installment-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -254,6 +266,7 @@ function RegularSavingDueInstallment({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -268,6 +281,7 @@ function RegularSavingDueInstallment({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

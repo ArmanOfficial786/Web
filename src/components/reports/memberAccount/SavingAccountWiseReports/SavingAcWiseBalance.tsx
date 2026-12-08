@@ -240,7 +240,14 @@ import { VisualReportSwitch } from "@/components/reportForm/Common/VisualReportS
 import AccountStatus from "@/components/reportForm/MemberAccount/AccountStatus";
 import Collector from "@/components/reportForm/MemberAccount/Collector";
 import DepositType from "@/components/reportForm/MemberAccount/DepositType";
-import { Box, Divider, Grid, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Divider,
+  Grid,
+  LinearProgress,
+  Paper,
+  Typography,
+} from "@mui/material";
 import React, { useEffect, useRef } from "react";
 import type {
   Control,
@@ -266,6 +273,7 @@ interface SavingAcWiseBalanceProps {
   control: Control<SavingAcWiseBalanceFormValues>;
   handleSubmit: UseFormHandleSubmit<SavingAcWiseBalanceFormValues>;
   onSubmit: SubmitHandler<SavingAcWiseBalanceFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<SavingAcWiseBalanceFormValues>;
   reportState: SavingAcWiseBalanceResponseExtended;
   onPageChange: (page: number) => void;
@@ -276,12 +284,14 @@ function SavingAcWiseBalance({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: SavingAcWiseBalanceProps) {
-  const { isLoading, pdfData, pagination } = reportState;
+  const { isLoading, isSorting, shouldScroll, pdfData, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -289,10 +299,10 @@ function SavingAcWiseBalance({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   return (
     <>
@@ -401,6 +411,8 @@ function SavingAcWiseBalance({
               control={control}
               name="orderBy"
               reportKey="saving-wise-balance-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -488,6 +500,7 @@ function SavingAcWiseBalance({
 
         {showReport && (
           <>
+            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -502,6 +515,7 @@ function SavingAcWiseBalance({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

@@ -23,6 +23,8 @@ export interface DepositUnverifiedFormValues extends Omit<
 export interface DepositUnverifiedResponseExtended {
   pdfData?: string;
   isLoading: boolean;
+  isSorting?: boolean;
+  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -57,8 +59,7 @@ const schema: yup.ObjectSchema<DepositUnverifiedFormValues> = yup
     depositTypeId: yup.string().nullable().optional().default("-1"),
     collectorId: yup.string().nullable().optional().default("-1"),
     orderBy: yup.string().nullable().optional().default(""),
-    reportType: yup.string().nullable().optional().default("All"),
-    sameCompanyName: yup.boolean().optional().default(true),
+    reportType: yup.string().nullable().optional().default("A"),
     visualReport: yup.boolean().optional().default(false),
   })
   .required();
@@ -86,30 +87,42 @@ export default function DepositUnverifiedPage() {
       depositTypeId: form.depositTypeId || undefined,
       collectorId: form.collectorId || undefined,
       orderBy: form.orderBy || "",
-      reportType: form.reportType || "All",
-      sameCompanyName: form.sameCompanyName ?? true,
+      reportType: form.reportType,
       visualReport: form.visualReport ?? false,
     }),
     [],
   );
 
   const callApi = useCallback(
-    (request: DepositUnverifiedRequest, format: string) =>
-      memberAccountService.api.depositUnverifiedGenerateReportCreate(request, {
-        format,
-      }),
+    (
+      request: DepositUnverifiedRequest,
+      format: string,
+      silentSuccess = false,
+    ) =>
+      memberAccountService.api.depositUnverifiedGenerateReportCreate(
+        request,
+        {
+          format,
+        },
+        { silentSuccess },
+      ),
     [],
   );
 
   const fetchReport = useCallback(
-    async (request: DepositUnverifiedRequest) => {
+    async (
+      request: DepositUnverifiedRequest,
+      options?: { quiet?: boolean },
+    ) => {
+      const quiet = options?.quiet ?? false;
       setReportState((prev) => {
+        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true };
+        return { isLoading: true, shouldScroll: false };
       });
 
       try {
-        const res = await callApi(request, "VIEW");
+        const res = await callApi(request, "VIEW", quiet);
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -125,9 +138,22 @@ export default function DepositUnverifiedPage() {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState({ isLoading: false, pdfData, pagination });
+        setReportState((prev) => {
+          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
+          return {
+            isLoading: false,
+            isSorting: false,
+            pdfData,
+            pagination,
+            shouldScroll: !quiet,
+          };
+        });
       } catch (err) {
-        setReportState({ isLoading: false });
+        setReportState((prev) =>
+          quiet
+            ? { ...prev, isLoading: false, isSorting: false }
+            : { isLoading: false },
+        );
         throw err;
       }
     },
@@ -172,6 +198,14 @@ export default function DepositUnverifiedPage() {
     [fetchReport, toRequest],
   );
 
+  const handleSortChange = useCallback(
+    async (orderBy: string) => {
+      if (!lastRequest) return;
+      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+    },
+    [lastRequest, fetchReport],
+  );
+
   useEffect(() => {
     return () => {
       setReportState((prev) => {
@@ -186,6 +220,7 @@ export default function DepositUnverifiedPage() {
       control={control}
       handleSubmit={handleSubmit}
       onSubmit={onSubmit}
+      onSortChange={handleSortChange}
       setValue={setValue}
       reset={reset}
       reportState={reportState}

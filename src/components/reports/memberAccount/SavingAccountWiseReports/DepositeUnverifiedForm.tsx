@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useMemo, useRef } from "react";
@@ -20,10 +21,10 @@ import type {
 } from "@/app/(home)/(sidebar)/MemberAc/SavingAcWiseReport/DepositeUnverifiedReport/page";
 import RadioInput from "@/components/form/RadioInput";
 import Preloader from "@/components/PreLoader/preloader";
-import BranchNameField from "@/components/reportForm/Common/BranchNameField";
 import ClearFormButton from "@/components/reportForm/Common/ClearFormButton";
 import DateFields from "@/components/reportForm/Common/DateFiels";
 import EntityLookupField from "@/components/reportForm/Common/EntityLookUpField";
+import OfficeNameField from "@/components/reportForm/Common/OfficeNameField";
 import OrderByField from "@/components/reportForm/Common/OrderByFields";
 import ReportIframe from "@/components/reportForm/Common/ReportIframe";
 import ReportNavigation, {
@@ -38,15 +39,16 @@ import FieldRow from "@/utilis/FieldRow";
 export type { ReportFormat };
 
 const reportTypeOptions = [
-  { value: "All", label: "All" },
-  { value: "Verified", label: "Account Verified Report" },
-  { value: "Unverified", label: "Account Unverified Report" },
+  { value: "A", label: "All" },
+  { value: "V", label: "Account Verified Report" },
+  { value: "U", label: "Account Unverified Report" },
 ];
 
 interface DepositUnverifiedFormProps {
   control: Control<DepositUnverifiedFormValues>;
   handleSubmit: UseFormHandleSubmit<DepositUnverifiedFormValues>;
   onSubmit: SubmitHandler<DepositUnverifiedFormValues>;
+  onSortChange: (orderBy: string) => void | Promise<void>;
   setValue: UseFormSetValue<DepositUnverifiedFormValues>;
   reset: UseFormReset<DepositUnverifiedFormValues>;
   reportState: DepositUnverifiedResponseExtended;
@@ -58,12 +60,14 @@ function DepositUnverifiedForm({
   control,
   handleSubmit,
   onSubmit,
+  onSortChange,
   setValue,
   reportState,
   onPageChange,
   onDownload,
 }: DepositUnverifiedFormProps) {
-  const { pdfData, isLoading, pagination } = reportState;
+  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
+    reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -73,10 +77,10 @@ function DepositUnverifiedForm({
   const userId = 160;
 
   useEffect(() => {
-    if (showReport && !isLoading) {
+    if (showReport && !isLoading && shouldScroll) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading]);
+  }, [pdfData, showReport, isLoading, shouldScroll]);
 
   const memberLookupConfig = useMemo(
     () => MemberLookupConfig<DepositUnverifiedFormValues>(),
@@ -134,11 +138,9 @@ function DepositUnverifiedForm({
               gap: 2,
             }}
           >
-            <BranchNameField<DepositUnverifiedFormValues>
+            <OfficeNameField<DepositUnverifiedFormValues>
               control={control}
-              setValue={setValue}
               branchFieldName="branchId"
-              defaultBranchId={2}
             />
 
             <DepositType<DepositUnverifiedFormValues>
@@ -165,6 +167,8 @@ function DepositUnverifiedForm({
               control={control}
               name="orderBy"
               reportKey="deposit-unverified-report"
+              disabled={isLoading || isSorting}
+              onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />
@@ -207,8 +211,8 @@ function DepositUnverifiedForm({
             </Grid>
           </Grid>
         </Paper>
-
-      {showReport && (
+        {showReport && isSorting && <LinearProgress />}
+        {showReport && (
           <>
             <ReportNavigation
               pdfData={pdfData ?? ""}
@@ -224,25 +228,7 @@ function DepositUnverifiedForm({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
-              />
-            </Box>
-          </>
-        )}       {showReport && (
-          <>
-            <ReportNavigation
-              pdfData={pdfData ?? ""}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={onPageChange}
-              onDownload={onDownload}
-            />
-
-            <Box ref={reportRef}>
-              <ReportIframe
-                src={pdfData!}
-                page={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
+                autoScroll={shouldScroll}
               />
             </Box>
           </>

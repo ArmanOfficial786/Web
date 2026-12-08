@@ -29,6 +29,8 @@ export interface MemberAccountDetailNoFormValues extends Omit<
 export interface MemberAccountDetailNoResponseExtended {
   pdfData?: string;
   isLoading: boolean;
+  isSorting?: boolean;
+  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -129,22 +131,31 @@ export default function MemberAccountDetailNoPage() {
   );
 
   const callApi = useCallback(
-    (request: MemberAccountDetailNoRequest, format: string) =>
+    (
+      request: MemberAccountDetailNoRequest,
+      format: string,
+      silentSuccess = false,
+    ) =>
       memberAccountService.api.memberAccountDetailNoCreate(request, {
         format,
-      }),
+      }, { silentSuccess }),
     [],
   );
 
   const fetchReport = useCallback(
-    async (request: MemberAccountDetailNoRequest) => {
+    async (
+      request: MemberAccountDetailNoRequest,
+      options?: { quiet?: boolean },
+    ) => {
+      const quiet = options?.quiet ?? false;
       setReportState((prev) => {
+        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true };
+        return { isLoading: true, shouldScroll: false };
       });
 
       try {
-        const res = await callApi(request, "VIEW");
+        const res = await callApi(request, "VIEW", quiet);
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -160,9 +171,22 @@ export default function MemberAccountDetailNoPage() {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState({ isLoading: false, pdfData, pagination });
+        setReportState((prev) => {
+          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
+          return {
+            isLoading: false,
+            isSorting: false,
+            pdfData,
+            pagination,
+            shouldScroll: !quiet,
+          };
+        });
       } catch (err) {
-        setReportState({ isLoading: false });
+        setReportState((prev) =>
+          quiet
+            ? { ...prev, isLoading: false, isSorting: false }
+            : { isLoading: false },
+        );
         throw err;
       }
     },
@@ -207,6 +231,14 @@ export default function MemberAccountDetailNoPage() {
     [fetchReport, toRequest],
   );
 
+  const handleSortChange = useCallback(
+    async (orderBy: string) => {
+      if (!lastRequest) return;
+      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+    },
+    [lastRequest, fetchReport],
+  );
+
   useEffect(() => {
     return () => {
       setReportState((prev) => {
@@ -221,6 +253,7 @@ export default function MemberAccountDetailNoPage() {
       control={control}
       handleSubmit={handleSubmit}
       onSubmit={onSubmit}
+      onSortChange={handleSortChange}
       setValue={setValue}
       reset={reset}
       reportState={reportState}

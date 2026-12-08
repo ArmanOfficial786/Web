@@ -152,6 +152,7 @@ interface Props {
   src: string;
   page: number;
   isHtml?: boolean;
+  autoScroll?: boolean;
   /** upward shift in px; defaults to 40 for PDF, 0 for HTML */
   shift?: number;
   /** gray gap in px around the report; defaults to 16 */
@@ -164,6 +165,7 @@ export default function ReportIframe({
   src,
   page,
   isHtml,
+  autoScroll = true,
   shift,
   gap = VIEWER_GAP,
   totalPages = 1,
@@ -175,8 +177,9 @@ export default function ReportIframe({
   const resolvedShift = shift ?? (isHtml ? 0 : PDF_SHIFT);
 
   useEffect(() => {
+    if (!autoScroll) return;
     wrapperRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [src]);
+  }, [autoScroll, src]);
 
   useEffect(() => {
     if (!isHtml) return;

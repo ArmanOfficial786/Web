@@ -14,6 +14,8 @@ interface OrderByFieldProps<T extends FieldValues> {
   reportKey: OrderByReportKey;
   label?: string;
   excludeKeys?: string[];
+  disabled?: boolean;
+  onSelectionChange?: (value: string) => void;
 }
 
 export default function OrderByField<T extends FieldValues>({
@@ -22,6 +24,8 @@ export default function OrderByField<T extends FieldValues>({
   reportKey,
   label = "Order by",
   excludeKeys,
+  disabled = false,
+  onSelectionChange,
 }: OrderByFieldProps<T>) {
   const options = [
     { id: "", name: "-- Select --" },
@@ -40,6 +44,8 @@ export default function OrderByField<T extends FieldValues>({
         control={control}
         label={label}
         options={options}
+        disabled={disabled}
+        onValueChange={(value) => onSelectionChange?.(String(value))}
         fullWidth
       />
     </FieldRow>
