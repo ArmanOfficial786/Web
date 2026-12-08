@@ -38,8 +38,8 @@ import FieldRow from "@/utilis/FieldRow";
 export type { ReportFormat };
 
 const reportTypeOptions = [
-  { value: "Active", label: "Active" },
-  { value: "Inactive", label: "Inactive" },
+  { value: "A", label: "Active" },
+  { value: "I", label: "Inactive" },
 ];
 
 interface MemberAccountDeactiveFormProps {

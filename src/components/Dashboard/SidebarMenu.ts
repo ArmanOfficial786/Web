@@ -105,7 +105,7 @@ export const MENU: MenuNode[] = [
         route: "/MemberAc/SavingAcWiseReport/DepositeUnverifiedReport",
       },
       {
-        label: "MemberAccountDeactiveReport",
+        label: "Active/Inactive Member Account Report",
         route: "/MemberAc/SavingAcWiseReport/MemberAccountDeactiveReport",
       },
       {

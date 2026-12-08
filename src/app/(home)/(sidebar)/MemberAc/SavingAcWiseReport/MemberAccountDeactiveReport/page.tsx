@@ -19,7 +19,7 @@ export interface MemberAccountDeactiveFormValues extends Omit<
   "branchIds" | "isActive"
 > {
   branchId?: number[];
-  reportType?: "Active" | "Inactive";
+  reportType?: "A" | "I";
 }
 
 export interface MemberAccountDeactiveResponseExtended {
@@ -50,10 +50,10 @@ const schema: yup.ObjectSchema<MemberAccountDeactiveFormValues> = yup
     transactionType: yup.string().nullable().optional().default("S"),
     typeId: yup.number().optional().default(-1),
     reportType: yup
-      .mixed<"Active" | "Inactive">()
-      .oneOf(["Active", "Inactive"])
+      .mixed<"A" | "I">()
+      .oneOf(["A", "I"])
       .optional()
-      .default("Active"),
+      .default("A"),
     orderBy: yup.string().nullable().optional().default(""),
     sameCompanyName: yup.boolean().optional().default(true),
     visualReport: yup.boolean().optional().default(false),
@@ -97,7 +97,7 @@ export default function MemberAccountDeactivePage() {
         duePeriod: form.duePeriod ?? 1,
         transactionType: form.transactionType || "Saving",
         typeId: form.typeId || -1,
-        isActive: form.reportType === "Active",
+        isActive: form.reportType === "A",
         orderBy: form.orderBy || "",
         sameCompanyName: form.sameCompanyName ?? true,
         visualReport: form.visualReport ?? false,
@@ -112,9 +112,13 @@ export default function MemberAccountDeactivePage() {
       format: string,
       silentSuccess = false,
     ) =>
-      memberAccountService.api.memberAccountDeactiveCreate(request, {
-        format,
-      }, { silentSuccess }),
+      memberAccountService.api.memberAccountDeactiveCreate(
+        request,
+        {
+          format,
+        },
+        { silentSuccess },
+      ),
     [],
   );
 
