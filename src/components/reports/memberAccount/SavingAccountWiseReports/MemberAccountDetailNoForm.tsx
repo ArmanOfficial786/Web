@@ -2,23 +2,24 @@
 
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
-import Grid from "@mui/material/Grid";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useRef } from "react";
-import type {
-  Control,
-  SubmitHandler,
-  UseFormHandleSubmit,
-  UseFormReset,
-  UseFormSetValue,
+import {
+  useWatch,
+  type Control,
+  type SubmitHandler,
+  type UseFormHandleSubmit,
+  type UseFormReset,
+  type UseFormSetValue,
 } from "react-hook-form";
 
 import type {
   MemberAccountDetailNoFormValues,
   MemberAccountDetailNoResponseExtended,
 } from "@/app/(home)/(sidebar)/MemberAc/SavingAcWiseReport/MemberAccountDetailNoReport/page";
+import CheckboxInput from "@/components/form/CheckboxInput";
 import DateInput from "@/components/form/DateInput";
 import DropDown from "@/components/form/DropDown";
 import RadioInput from "@/components/form/RadioInput";
@@ -31,15 +32,15 @@ import ReportNavigation, {
   type ReportFormat,
 } from "@/components/reportForm/Common/ReportNavigation";
 import ViewReportButton from "@/components/reportForm/Common/ViewReportButton";
-import TransactionTypeField from "@/components/reportForm/MemberAccount/TransactionTypeField";
 import { useReportFormContext } from "@/contexts/ReportFormContext";
 import FieldRow from "@/utilis/FieldRow";
 
 export type { ReportFormat };
 
 const memberTypeOptions = [
-  { value: "Active", label: "Active" },
-  { value: "Inactive", label: "Inactive" },
+  { value: "0", label: "All" },
+  { value: "1", label: "Active" },
+  { value: "2", label: "Inactive" },
 ];
 
 interface MemberAccountDetailNoFormProps {
@@ -68,6 +69,9 @@ function MemberAccountDetailNoForm({
     reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
+
+  const memberType = useWatch({ control, name: "memberType" });
+  const transactionTypeLocked = !memberType || memberType === "0";
 
   const {
     depositTypeOptions,
@@ -119,7 +123,6 @@ function MemberAccountDetailNoForm({
           </Typography>
           <Divider sx={{ mb: 0.5 }} />
 
-          {/* ── Till Date + Member Type (Active/Inactive radio) ──────────── */}
           <Box
             sx={{
               mb: 0.5,
@@ -145,7 +148,14 @@ function MemberAccountDetailNoForm({
           </Box>
           <Divider sx={{ mb: 0.5 }} />
 
-          {/* ── Office Name (multi-select checkboxes) ────────────────────── */}
+          <Box sx={{ mb: 0.5 }}>
+            <OfficeNameField<MemberAccountDetailNoFormValues>
+              control={control}
+              branchFieldName="branchId"
+            />
+          </Box>
+          <Divider sx={{ mb: 0.5 }} />
+
           <Box
             sx={{
               display: "grid",
@@ -154,19 +164,56 @@ function MemberAccountDetailNoForm({
               alignItems: "center",
             }}
           >
-            <OfficeNameField<MemberAccountDetailNoFormValues>
-              control={control}
-              branchFieldName="branchId"
-            />
-            <TransactionTypeField<MemberAccountDetailNoFormValues>
-              control={control}
-              name="transactionType"
-              label="Transaction Type"
-            />
+            <FieldRow label="Saving Type">
+              <Box sx={{ width: "100%" }}>
+                <DropDown
+                  name="savingTypeId"
+                  control={control}
+                  label="Saving Type"
+                  options={depositTypeOptions}
+                  fullWidth
+                />
+              </Box>
+            </FieldRow>
+
+            <FieldRow label="Transaction Type">
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  opacity: transactionTypeLocked ? 0.5 : 1,
+                  pointerEvents: transactionTypeLocked ? "none" : "auto",
+                }}
+              >
+                <CheckboxInput
+                  name="includeShare"
+                  control={control}
+                  label="Share"
+                  size="small"
+                  color="primary"
+                  labelPlacement="end"
+                />
+                <CheckboxInput
+                  name="includeSaving"
+                  control={control}
+                  label="Saving"
+                  size="small"
+                  color="primary"
+                  labelPlacement="end"
+                />
+                <CheckboxInput
+                  name="includeLoan"
+                  control={control}
+                  label="Loan"
+                  size="small"
+                  color="primary"
+                  labelPlacement="end"
+                />
+              </Box>
+            </FieldRow>
           </Box>
           <Divider sx={{ mb: 0.5 }} />
 
-          {/* ── Saving and Loan Types ────────────────────────────────────── */}
           <Box
             sx={{
               display: "grid",
@@ -186,28 +233,7 @@ function MemberAccountDetailNoForm({
                 />
               </Box>
             </FieldRow>
-            <FieldRow label="Saving Type">
-              <Box sx={{ width: "100%" }}>
-                <DropDown
-                  name="savingTypeId"
-                  control={control}
-                  label="Saving Type"
-                  options={depositTypeOptions}
-                  fullWidth
-                />
-              </Box>
-            </FieldRow>
-          </Box>
-          <Divider sx={{ mb: 0.5 }} />
 
-          {/* ── Share Type + Loan Type ────────────────────────────────────── */}
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-              gap: 2,
-            }}
-          >
             <FieldRow label="Loan Type">
               <Box sx={{ width: "100%" }}>
                 <DropDown
@@ -219,6 +245,17 @@ function MemberAccountDetailNoForm({
                 />
               </Box>
             </FieldRow>
+          </Box>
+          <Divider sx={{ mb: 0.5 }} />
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+              gap: 2,
+              alignItems: "center",
+            }}
+          >
             <OrderByField<MemberAccountDetailNoFormValues>
               control={control}
               name="orderBy"
@@ -226,30 +263,24 @@ function MemberAccountDetailNoForm({
               disabled={isLoading || isSorting}
               onSelectionChange={(value) => void onSortChange(value)}
             />
-          </Box>
-          <Divider sx={{ mb: 0.5 }} />
 
-          {/* ── View Report | Clear ───────────────────────────────────────── */}
-          <Grid container spacing={1} alignItems="center">
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Box
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-                gap={5}
-                width="100%"
-              >
-                <ViewReportButton<MemberAccountDetailNoFormValues>
-                  control={control}
-                  handleSubmit={handleSubmit}
-                  onSubmit={onSubmit}
-                  setValue={setValue}
-                  loading={isLoading}
-                />
-                <ClearFormButton setValue={setValue} clearFields={[]} />
-              </Box>
-            </Grid>
-          </Grid>
+            <Box
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              gap={5}
+              width="100%"
+            >
+              <ViewReportButton<MemberAccountDetailNoFormValues>
+                control={control}
+                handleSubmit={handleSubmit}
+                onSubmit={onSubmit}
+                setValue={setValue}
+                loading={isLoading}
+              />
+              <ClearFormButton setValue={setValue} clearFields={[]} />
+            </Box>
+          </Box>
         </Paper>
 
         {showReport && (

@@ -19,8 +19,7 @@ export interface MemberAccountDetailNoFormValues extends Omit<
   "branchIds" | "memberType" | "savingTypeId" | "shareTypeId" | "loanTypeId"
 > {
   branchId?: number[];
-  memberType?: "Active" | "Inactive";
-  transactionType?: "S" | "L";
+  memberType?: "0" | "1" | "2";
   savingTypeId?: number;
   shareTypeId?: number;
   loanTypeId?: number;
@@ -51,18 +50,13 @@ const schema: yup.ObjectSchema<MemberAccountDetailNoFormValues> = yup
     branchId: yup.array().of(yup.number().required()).optional().default([]),
     branchName: yup.string().nullable().optional().default("All"),
     memberType: yup
-      .mixed<"Active" | "Inactive">()
-      .oneOf(["Active", "Inactive"])
+      .mixed<"0" | "1" | "2">()
+      .oneOf(["0", "1", "2"])
       .optional()
-      .default("Active"),
-    transactionType: yup
-      .mixed<"S" | "L">()
-      .oneOf(["S", "L"])
-      .required()
-      .default("S"),
+      .default("0"),
     includeSaving: yup.boolean().optional().default(true),
-    includeShare: yup.boolean().optional().default(false),
-    includeLoan: yup.boolean().optional().default(false),
+    includeShare: yup.boolean().optional().default(true),
+    includeLoan: yup.boolean().optional().default(true),
     savingTypeId: yup.number().optional().default(-1),
     shareTypeId: yup.number().optional().default(-1),
     loanTypeId: yup.number().optional().default(-1),
@@ -106,22 +100,13 @@ export default function MemberAccountDetailNoPage() {
         tillDate: normalizeBsDate(form.tillDate),
         branchIds: resolvedIds.join(","),
         branchName,
-        memberType: form.memberType === "Active" ? 1 : 0,
-        includeSaving: form.transactionType === "S",
-        includeShare: false,
-        includeLoan: form.transactionType === "L",
-        savingTypeId:
-          form.includeSaving && form.savingTypeId
-            ? String(form.savingTypeId)
-            : undefined,
-        shareTypeId:
-          form.includeShare && form.shareTypeId
-            ? String(form.shareTypeId)
-            : undefined,
-        loanTypeId:
-          form.includeLoan && form.loanTypeId
-            ? String(form.loanTypeId)
-            : undefined,
+        memberType: Number(form.memberType ?? "0"),
+        includeSaving: form.includeSaving ?? true,
+        includeShare: form.includeShare ?? true,
+        includeLoan: form.includeLoan ?? true,
+        savingTypeId: String(form.savingTypeId ?? -1),
+        shareTypeId: String(form.shareTypeId ?? -1),
+        loanTypeId: String(form.loanTypeId ?? -1),
         orderBy: form.orderBy || "",
         sameCompanyName: form.sameCompanyName ?? true,
         visualReport: form.visualReport ?? false,
@@ -136,9 +121,13 @@ export default function MemberAccountDetailNoPage() {
       format: string,
       silentSuccess = false,
     ) =>
-      memberAccountService.api.memberAccountDetailNoCreate(request, {
-        format,
-      }, { silentSuccess }),
+      memberAccountService.api.memberAccountDetailNoCreate(
+        request,
+        {
+          format,
+        },
+        { silentSuccess },
+      ),
     [],
   );
 
