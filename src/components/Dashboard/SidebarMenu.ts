@@ -113,21 +113,22 @@ export const MENU: MenuNode[] = [
         route: "/MemberAc/SavingAcWiseReport/MemberAccountDetailNoReport",
       },
       {
-        label: "DepositWithdrawMaximumAmountRangeReport",
+        label: "Deposit Withdraw Maximum Amount Range Report",
         route:
           "/MemberAc/SavingAcWiseReport/DepositWithdrawMaximumAmountRangeReport",
       },
       {
-        label: "MemberPenaltyDepositWithdrawReport",
-        route:
-          "/MemberAc/SavingAcWiseReport/MemberPenaltyDepositWithdrawReport",
-      },
-      {
-        label: "MemberSummaryReport",
+        label: "Member Summary Report",
         route: "/MemberAc/SavingAcWiseReport/MemberSummaryReport",
       },
       {
-        label: "MemberAccountDetailReport",
+        label: "Member Penalty Deposit Withdraw Report",
+        route:
+          "/MemberAc/SavingAcWiseReport/MemberPenaltyDepositWithdrawReport",
+      },
+
+      {
+        label: "Member Account Detail Report",
         route: "/MemberAc/SavingAcWiseReport/MemberAccountDetailReport",
       },
 
