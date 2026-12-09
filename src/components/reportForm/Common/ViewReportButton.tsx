@@ -5,7 +5,6 @@ import type {
   Control,
   FieldValues,
   Path,
-  SubmitHandler,
   UseFormHandleSubmit,
   UseFormSetValue,
 } from "react-hook-form";
@@ -14,7 +13,7 @@ import { useWatch } from "react-hook-form";
 interface ViewReportButtonProps<T extends FieldValues> {
   control: Control<T>;
   handleSubmit: UseFormHandleSubmit<T>;
-  onSubmit: SubmitHandler<T>;
+  onSubmit: (data: T) => void;
   setValue: UseFormSetValue<T>;
   loading: boolean;
   onBeforeSubmit?: () => void;

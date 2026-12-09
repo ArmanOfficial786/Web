@@ -4,6 +4,7 @@ import assetCategoryService from "@/services/Asset/AssetCategoryService";
 import { assetLookupService } from "@/services/Asset/AssetLookupService";
 import famClearanceStatusService from "@/services/Asset/FamClearanceStatusService";
 import branchService from "@/services/Common/BranchService";
+import billNoService from "@/services/Common/BillNoService";
 import { collectionCenterService } from "@/services/Common/CollectionCenterService";
 import collectorService from "@/services/Common/CollectorService";
 import depositeMethodTypeService from "@/services/Common/DepositeMethodType";
@@ -131,6 +132,10 @@ interface ReportFormContextType {
     branchIds?: number[],
   ) => Promise<void>;
 
+  billNoOptions: SelectOption[];
+  billNoLoading: boolean;
+  fetchBillNos: () => Promise<void>;
+
   paymentDurationTypeOptions: SelectOption[];
   fetchPaymentDurationTypes: () => Promise<void>;
 
@@ -156,6 +161,7 @@ interface ReportFormContextType {
 }
 
 const DEFAULT_SELECT: SelectOption[] = [{ id: -1, name: "-- Select --" }];
+const BILLNO_TTL_MS = 60_000;
 
 const ReportFormContext = createContext<ReportFormContextType | undefined>(
   undefined,
@@ -221,6 +227,11 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
   const [voucherOptions, setVoucherOptions] =
     useState<SelectOption[]>(DEFAULT_SELECT);
   const [voucherLoading, setVoucherLoading] = useState(false);
+  const [billNoOptions, setBillNoOptions] =
+    useState<SelectOption[]>(DEFAULT_SELECT);
+  const [billNoLoading, setBillNoLoading] = useState(false);
+  const billNoFetchedAtRef = useRef(0);
+  const billNoInFlightRef = useRef(false);
 
   const [paymentDurationTypeOptions, setPaymentDurationTypeOptions] =
     useState<SelectOption[]>(DEFAULT_SELECT);
@@ -608,6 +619,26 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
     },
     [],
   );
+  const fetchBillNos = useCallback(async () => {
+    if (billNoInFlightRef.current) return;
+    if (Date.now() - billNoFetchedAtRef.current < BILLNO_TTL_MS) return;
+
+    billNoInFlightRef.current = true;
+    setBillNoLoading(true);
+    try {
+      const res = await billNoService.getAll();
+      const mapped = res
+        .filter((bill) => bill && bill.billNo && bill.id != null)
+        .map((bill) => ({ id: bill.id, name: bill.billNo }));
+      setBillNoOptions([{ id: -1, name: "-- Select --" }, ...mapped]);
+      billNoFetchedAtRef.current = Date.now();
+    } catch {
+      setBillNoOptions(DEFAULT_SELECT);
+    } finally {
+      billNoInFlightRef.current = false;
+      setBillNoLoading(false);
+    }
+  }, []);
 
   const fetchPaymentDurationTypes = useCallback(async () => {
     if (paymentDurationTypeFetchedRef.current) return;
@@ -801,6 +832,9 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
       voucherOptions,
       voucherLoading,
       fetchVouchers,
+      billNoOptions,
+      billNoLoading,
+      fetchBillNos,
       paymentDurationTypeOptions,
       fetchPaymentDurationTypes,
       memberTypeOptions,
@@ -859,6 +893,9 @@ export const ReportFormProvider = ({ children }: { children: ReactNode }) => {
       voucherOptions,
       voucherLoading,
       fetchVouchers,
+      billNoOptions,
+      billNoLoading,
+      fetchBillNos,
       paymentDurationTypeOptions,
       fetchPaymentDurationTypes,
       memberTypeOptions,

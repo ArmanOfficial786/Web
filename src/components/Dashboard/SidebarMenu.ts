@@ -118,6 +118,10 @@ export const MENU: MenuNode[] = [
           "/MemberAc/SavingAcWiseReport/DepositWithdrawMaximumAmountRangeReport",
       },
       {
+        label: "Cash Receipt Print Report",
+        route: "/MemberAc/SavingAcWiseReport/CashReceiptPrintReport",
+      },
+      {
         label: "Member Summary Report",
         route: "/MemberAc/SavingAcWiseReport/MemberSummaryReport",
       },

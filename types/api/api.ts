@@ -124,6 +124,12 @@ export interface BankReceivedPaymentRequestDto {
   visualReport?: boolean;
 }
 
+export interface BillNoOptionResponse {
+  /** @format int64 */
+  id?: number;
+  billNo?: string | null;
+}
+
 export interface BranchResponse {
   /** @format int64 */
   branchId?: number;
@@ -181,6 +187,20 @@ export interface CashFlowRequest {
   orderBy?: string | null;
   sameCompanyName?: boolean;
   visualReport?: boolean;
+}
+
+export interface CashReceiptPrintRequest {
+  fromDate?: string | null;
+  toDate?: string | null;
+  /** @format int64 */
+  billId?: number;
+  billNo?: string | null;
+  viewType?: string | null;
+  language?: string | null;
+  printType?: string | null;
+  printOnPos?: boolean;
+  showBalance?: boolean;
+  detailNarration?: boolean;
 }
 
 export interface CenterCollectionRequestDto {
@@ -695,6 +715,15 @@ export interface GeneralResponseOfListOfAssetCategoryResponse {
   statusCode?: number;
   message?: string | null;
   data?: AssetCategoryResponse[] | null;
+  pagination?: Pagination;
+}
+
+export interface GeneralResponseOfListOfBillNoOptionResponse {
+  isValid?: boolean;
+  /** @format int32 */
+  statusCode?: number;
+  message?: string | null;
+  data?: BillNoOptionResponse[] | null;
   pagination?: Pagination;
 }
 
@@ -3606,6 +3635,23 @@ export class Api<
         path: `/api/Auth/logout`,
         method: "POST",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Common
+     * @name BillNoListList
+     * @request GET:/api/BillNo/list
+     * @secure
+     */
+    billNoListList: (params: RequestParams = {}) =>
+      this.request<GeneralResponseOfListOfBillNoOptionResponse, any>({
+        path: `/api/BillNo/list`,
+        method: "GET",
+        secure: true,
+        format: "json",
         ...params,
       }),
 
@@ -6561,6 +6607,32 @@ export class Api<
     ) =>
       this.request<void, any>({
         path: `/api/TellerWiseExpense`,
+        method: "POST",
+        query: query,
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags MemberAccount/SavingAccWiseReport
+     * @name CashReceiptPrintCreate
+     * @request POST:/api/CashReceiptPrint
+     * @secure
+     */
+    cashReceiptPrintCreate: (
+      data: CashReceiptPrintRequest,
+      query?: {
+        /** @default "VIEW" */
+        format?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/CashReceiptPrint`,
         method: "POST",
         query: query,
         body: data,
