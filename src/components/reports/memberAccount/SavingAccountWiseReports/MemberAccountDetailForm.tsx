@@ -67,8 +67,6 @@ interface MemberAccountDetailFormProps {
   reportState: MemberAccountDetailResponseExtended;
   onPageChange: (page: number) => void;
   onDownload: (format: ReportFormat) => void | Promise<void>;
-  iframeRef: React.RefObject<HTMLIFrameElement | null>;
-  renderKey: number;
 }
 
 function MemberAccountDetailForm({
@@ -348,6 +346,7 @@ function MemberAccountDetailForm({
               <ReportIframe
                 src={pdfData!}
                 page={currentPage}
+                isHtml
                 totalPages={totalPages}
                 onPageChange={onPageChange}
                 autoScroll={shouldScroll}

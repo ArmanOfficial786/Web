@@ -513,7 +513,11 @@ export interface DepositWithdrawMaxAmountRangeRequest {
   toDate?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
-  /** @format int32 */
+  /**
+   * @format int32
+   * @min 1
+   * @max 3
+   */
   transactionType?: number;
   /** @format double */
   amount?: number;

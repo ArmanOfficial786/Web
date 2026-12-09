@@ -9,7 +9,7 @@ import { responseToBlob } from "@/utilis/Constants/blobConverter";
 import { extractFilenameFromResponse } from "@/utilis/Constants/extractFilenameFromResponse";
 import { MemberAccountColumnOptions } from "@/utilis/Constants/MemberAccountColumnOptions";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { toast } from "react-toastify";
 import type { MemberAccountDetailRequest } from "types/api/api";
@@ -88,8 +88,6 @@ export default function MemberAccountDetailPage() {
     useState<MemberAccountDetailResponseExtended>(INITIAL_STATE);
   const [lastRequest, setLastRequest] =
     useState<MemberAccountDetailRequest | null>(null);
-  const [renderKey, setRenderKey] = useState(0);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const { branchOptions } = useReportFormContext();
 
   const { control, handleSubmit, setValue, reset } =
@@ -115,6 +113,13 @@ export default function MemberAccountDetailPage() {
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
   }, []);
+
+  useEffect(() => {
+    const reportUrl = reportState.pdfData;
+    return () => {
+      if (reportUrl) URL.revokeObjectURL(reportUrl);
+    };
+  }, [reportState.pdfData]);
 
   const toRequest = useCallback(
     (form: MemberAccountDetailFormValues): MemberAccountDetailRequest => {
@@ -196,7 +201,10 @@ export default function MemberAccountDetailPage() {
       );
       try {
         const response = await callApi(request, "VIEW", quiet);
-        const pdfData = await getHtmlString(response);
+        const html = await getHtmlString(response);
+        const pdfData = URL.createObjectURL(
+          new Blob([html], { type: "text/html" }),
+        );
         setLastRequest(request);
         setReportState({
           isLoading: false,
@@ -206,7 +214,6 @@ export default function MemberAccountDetailPage() {
           currentPage: 1,
           shouldScroll: !quiet,
         });
-        setRenderKey((k) => k + 1);
         if (!quiet) {
           reset((prev) => ({ ...prev, memberId: null, memberName: "" }), {
             keepValues: true,
@@ -270,12 +277,6 @@ export default function MemberAccountDetailPage() {
     setReportState((prev) => {
       const clamped = Math.max(1, Math.min(newPage, prev.totalPages));
       if (clamped === prev.currentPage) return prev;
-      try {
-        const iframeWin = iframeRef.current?.contentWindow as
-          | (Window & { scrollToPage?: (n: number) => void })
-          | null;
-        if (iframeWin?.scrollToPage) iframeWin.scrollToPage(clamped);
-      } catch {}
       return { ...prev, currentPage: clamped };
     });
   }, []);
@@ -296,8 +297,6 @@ export default function MemberAccountDetailPage() {
       reportState={reportState}
       onPageChange={handlePageChange}
       onDownload={handleDownload}
-      iframeRef={iframeRef}
-      renderKey={renderKey}
     />
   );
 }
