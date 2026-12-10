@@ -6628,6 +6628,8 @@ export class Api<
       query?: {
         /** @default "VIEW" */
         format?: string;
+        /** @default "bill" */
+        action?: string;
       },
       params: RequestParams = {},
     ) =>
