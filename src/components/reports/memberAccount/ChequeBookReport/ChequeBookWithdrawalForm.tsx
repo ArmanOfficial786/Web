@@ -30,7 +30,7 @@ import type { AccountLookUpDtos } from "types/api/api";
 export type { ReportFormat };
 
 export interface ChequeBookWithdrawalFormValues {
-  accountId?: number;
+  accountId?: string | null;
   accountNo?: string | null;
   memberId?: string | null;
   memberName?: string | null;

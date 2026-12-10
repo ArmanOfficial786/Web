@@ -248,22 +248,19 @@ export interface CenterMeetingDetailRequestDto {
 }
 
 export interface ChequeBookIssueRequestDto {
-  /** @format int64 */
-  memberId?: number;
-  memberIdText?: string | null;
+  orderBy?: string | null;
+  memberId?: string | null;
   memberName?: string | null;
   fromDateBs?: string | null;
   toDateBs?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
-  orderBy?: string | null;
   reportView?: string | null;
   visualReport?: boolean;
 }
 
 export interface ChequeBookLostRequestDto {
-  /** @format int64 */
-  memberId?: number;
+  memberId?: string | null;
   memberIdText?: string | null;
   memberName?: string | null;
   fromDateBs?: string | null;
@@ -276,8 +273,7 @@ export interface ChequeBookLostRequestDto {
 }
 
 export interface ChequeBookWithdrawalRequestDto {
-  /** @format int64 */
-  accountId?: number;
+  accountId?: string | null;
   accountNo?: string | null;
   memberId?: string | null;
   memberName?: string | null;

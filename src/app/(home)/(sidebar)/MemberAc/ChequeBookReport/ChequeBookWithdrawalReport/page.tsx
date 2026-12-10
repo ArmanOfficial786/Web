@@ -27,7 +27,7 @@ export interface ChequeBookWithdrawalResponseExtended {
 
 const schema: yup.ObjectSchema<ChequeBookWithdrawalFormValues> = yup
   .object({
-    accountId: yup.number().optional(),
+    accountId: yup.string().nullable().optional().default(""),
     accountNo: yup.string().nullable().optional().default(""),
     memberId: yup.string().nullable().optional().default(""),
     memberName: yup.string().nullable().optional().default(""),
@@ -63,7 +63,12 @@ export default function ChequeBookWithdrawalPage() {
       setValue("accountNo", record.accountNo ?? "", { shouldValidate: true });
       setValue("memberId", record.memberId ?? "");
       setValue("memberName", record.memberName ?? "");
-      setValue("accountId", record.mamAccountOpeningId ?? undefined);
+      setValue(
+        "accountId",
+        record.mamAccountOpeningId != null
+          ? String(record.mamAccountOpeningId)
+          : "",
+      );
     },
     [setValue],
   );
