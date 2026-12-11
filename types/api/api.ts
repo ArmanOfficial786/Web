@@ -272,11 +272,11 @@ export interface ChequeBookLostRequestDto {
 }
 
 export interface ChequeBookWithdrawalRequestDto {
+  orderBy?: string | null;
   accountId?: string | null;
   accountNo?: string | null;
   memberId?: string | null;
   memberName?: string | null;
-  orderBy?: string | null;
   visualReport?: boolean;
 }
 

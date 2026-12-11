@@ -40,7 +40,7 @@ const schema: yup.ObjectSchema<DepositStatementFormValues> = yup
     passbookVerifiedTill: yup.string().optional().default(""),
 
     // same names as the swagger DepositStatementRequestDto
-    accountNo: yup.string().optional().default(""),
+    accountNo: yup.string().required("Account number is required").default(""),
     fromDateBs: yup.string().optional().default(""),
     toDateBs: yup.string().optional().default(""),
     enableInterest: yup.boolean().optional().default(false),

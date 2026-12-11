@@ -160,15 +160,7 @@ function ChequeBookWithdrawalForm({
           </Grid>
         </Paper>
 
-        {showReport && (
-          <ReportNavigation
-            pdfData={pdfData ?? ""}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            onDownload={onDownload}
-          />
-        )}
+   
 
         {showReport && (
           <>

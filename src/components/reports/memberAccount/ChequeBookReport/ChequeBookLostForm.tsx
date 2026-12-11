@@ -165,16 +165,6 @@ function ChequeBookLostForm({
         </Paper>
 
         {showReport && (
-          <ReportNavigation
-            pdfData={pdfData ?? ""}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            onDownload={onDownload}
-          />
-        )}
-
-        {showReport && (
           <>
             <ReportNavigation
               pdfData={pdfData ?? ""}
