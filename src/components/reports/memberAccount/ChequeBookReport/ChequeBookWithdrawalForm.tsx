@@ -48,6 +48,7 @@ interface ChequeBookWithdrawalFormProps {
   onPageChange: (page: number) => void;
   onDownload: (format: ReportFormat) => void | Promise<void>;
   onAccountSelect: (record: AccountLookUpDtos) => void;
+  onOrderChange?: (value: string) => void;
 }
 
 function ChequeBookWithdrawalForm({
@@ -59,6 +60,7 @@ function ChequeBookWithdrawalForm({
   onPageChange,
   onDownload,
   onAccountSelect,
+  onOrderChange,
 }: ChequeBookWithdrawalFormProps) {
   const { isLoading, pdfData, pagination } = reportState;
   const currentPage = pagination?.currentPage ?? 1;
@@ -123,6 +125,7 @@ function ChequeBookWithdrawalForm({
               control={control}
               name="orderBy"
               reportKey="cheque-book-withdrawal-report"
+              onSelectionChange={onOrderChange}
             />
           </Box>
           <Divider sx={{ mb: 1 }} />
@@ -160,7 +163,7 @@ function ChequeBookWithdrawalForm({
           </Grid>
         </Paper>
 
-   
+
 
         {showReport && (
           <>

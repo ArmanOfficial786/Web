@@ -42,6 +42,7 @@ interface ChequeBookLostFormProps {
   reportState: ChequeBookLostResponseExtended;
   onPageChange: (page: number) => void;
   onDownload: (format: ReportFormat) => void | Promise<void>;
+  onOrderChange?: (value: string) => void;
 }
 
 function ChequeBookLostForm({
@@ -52,6 +53,7 @@ function ChequeBookLostForm({
   reportState,
   onPageChange,
   onDownload,
+  onOrderChange,
 }: ChequeBookLostFormProps) {
   const { isLoading, pdfData, pagination } = reportState;
   const currentPage = pagination?.currentPage ?? 1;
@@ -134,6 +136,7 @@ function ChequeBookLostForm({
               control={control}
               name="orderBy"
               reportKey="cheque-book-lost-report"
+              onSelectionChange={onOrderChange}
             />
           </Box>
           <Divider sx={{ mb: 0.5 }} />

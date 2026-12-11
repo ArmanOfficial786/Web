@@ -112,6 +112,15 @@ export default function ChequeBookWithdrawalPage() {
     [callApi],
   );
 
+  const handleOrderChange = useCallback(
+    (value: string) => {
+      if (!lastRequest) return;
+      if ((lastRequest.orderBy ?? "") === value) return;
+      fetchReport({ ...lastRequest, orderBy: value });
+    },
+    [lastRequest, fetchReport],
+  );
+
   const handlePageChange = useCallback((newPage: number) => {
     setReportState((prev) => {
       const total = prev.pagination?.totalPages ?? 1;
@@ -176,6 +185,7 @@ export default function ChequeBookWithdrawalPage() {
       onPageChange={handlePageChange}
       onDownload={handleDownload}
       onAccountSelect={handleAccountSelect}
+      onOrderChange={handleOrderChange}
     />
   );
 }
