@@ -32,7 +32,6 @@ const DATE_REQUIRED_MESSAGE = "Please select date";
 const schema: yup.ObjectSchema<ChequeBookLostFormValues> = yup
   .object({
     memberId: yup.string().nullable().optional().default(""),
-    memberIdText: yup.string().nullable().optional().default(""),
     memberName: yup.string().nullable().optional().default(""),
     fromDateBs: yup
       .string()
@@ -77,7 +76,6 @@ export default function ChequeBookLostPage() {
 
       return {
         memberId: form.memberId || undefined,
-        memberIdText: form.memberIdText || undefined,
         memberName: form.memberName || undefined,
         fromDateBs: form.fromDateBs || undefined,
         toDateBs: form.toDateBs || undefined,

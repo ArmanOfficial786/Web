@@ -260,14 +260,13 @@ export interface ChequeBookIssueRequestDto {
 }
 
 export interface ChequeBookLostRequestDto {
+  orderBy?: string | null;
   memberId?: string | null;
-  memberIdText?: string | null;
   memberName?: string | null;
   fromDateBs?: string | null;
   toDateBs?: string | null;
   branchIds?: string | null;
   branchName?: string | null;
-  orderBy?: string | null;
   reportView?: string | null;
   visualReport?: boolean;
 }

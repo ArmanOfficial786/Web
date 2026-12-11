@@ -157,7 +157,7 @@ function ChequeBookLostForm({
                 />
                 <ClearFormButton
                   setValue={setValue}
-                  clearFields={["memberId", "memberIdText", "memberName"]}
+                  clearFields={["memberId", "memberName"]}
                 />
               </Box>
             </Grid>
