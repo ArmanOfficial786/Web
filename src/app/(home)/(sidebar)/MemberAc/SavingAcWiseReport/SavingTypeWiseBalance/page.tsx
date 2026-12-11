@@ -21,8 +21,6 @@ export interface SavingTypeWiseBalanceFormValues extends Omit<
 export interface SavingTypeWiseBalanceResponseExtended {
   pdfData?: string;
   isLoading: boolean;
-  isSorting?: boolean;
-  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -115,33 +113,20 @@ export default function SavingTypeWiseBalancePage() {
   );
 
   const callApi = useCallback(
-    (
-      request: SavingTypeWiseBalanceRequest,
-      format: string,
-      silentSuccess = false,
-    ) =>
-      memberAccountService.api.savingTypeWiseBalanceCreate(
-        request,
-        { format },
-        { silentSuccess },
-      ),
+    (request: SavingTypeWiseBalanceRequest, format: string) =>
+      memberAccountService.api.savingTypeWiseBalanceCreate(request, { format }),
     [],
   );
 
   const fetchReport = useCallback(
-    async (
-      request: SavingTypeWiseBalanceRequest,
-      options?: { quiet?: boolean },
-    ) => {
-      const quiet = options?.quiet ?? false;
+    async (request: SavingTypeWiseBalanceRequest) => {
       setReportState((prev) => {
-        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true, shouldScroll: false };
+        return { isLoading: true };
       });
 
       try {
-        const res = await callApi(request, "VIEW", quiet);
+        const res = await callApi(request, "VIEW");
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -157,22 +142,13 @@ export default function SavingTypeWiseBalancePage() {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState((prev) => {
-          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-          return {
-            isLoading: false,
-            isSorting: false,
-            pdfData,
-            pagination,
-            shouldScroll: !quiet,
-          };
+        setReportState({
+          isLoading: false,
+          pdfData,
+          pagination,
         });
       } catch (err) {
-        setReportState((prev) =>
-          quiet
-            ? { ...prev, isLoading: false, isSorting: false }
-            : { isLoading: false },
-        );
+        setReportState({ isLoading: false });
         throw err;
       }
     },
@@ -220,7 +196,7 @@ export default function SavingTypeWiseBalancePage() {
   const handleSortChange = useCallback(
     async (orderBy: string) => {
       if (!lastRequest) return;
-      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+      await fetchReport({ ...lastRequest, orderBy });
     },
     [lastRequest, fetchReport],
   );

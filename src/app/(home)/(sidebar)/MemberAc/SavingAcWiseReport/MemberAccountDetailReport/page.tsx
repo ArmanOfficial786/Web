@@ -28,8 +28,6 @@ export interface MemberAccountDetailFormValues extends Omit<
 export interface MemberAccountDetailResponseExtended {
   pdfData?: string;
   isLoading: boolean;
-  isSorting?: boolean;
-  shouldScroll?: boolean;
   totalPages: number;
   currentPage: number;
 }
@@ -77,8 +75,6 @@ const schema: yup.ObjectSchema<MemberAccountDetailFormValues> = yup
 const INITIAL_STATE: MemberAccountDetailResponseExtended = {
   isLoading: false,
   pdfData: undefined,
-  isSorting: false,
-  shouldScroll: false,
   totalPages: 1,
   currentPage: 1,
 };
@@ -162,16 +158,8 @@ export default function MemberAccountDetailPage() {
   );
 
   const callApi = useCallback(
-    (
-      request: MemberAccountDetailRequest,
-      format: string,
-      silentSuccess = false,
-    ) =>
-      memberAccountService.api.memberAccountDetailCreate(
-        request,
-        { format },
-        { silentSuccess },
-      ),
+    (request: MemberAccountDetailRequest, format: string) =>
+      memberAccountService.api.memberAccountDetailCreate(request, { format }),
     [],
   );
 
@@ -182,25 +170,15 @@ export default function MemberAccountDetailPage() {
   }, []);
 
   const fetchReport = useCallback(
-    async (
-      request: MemberAccountDetailRequest,
-      options?: { quiet?: boolean },
-    ): Promise<void> => {
-      const quiet = options?.quiet ?? false;
-      setReportState((prev) =>
-        quiet
-          ? { ...prev, isSorting: true }
-          : {
-              isLoading: true,
-              isSorting: false,
-              pdfData: undefined,
-              totalPages: 1,
-              currentPage: 1,
-              shouldScroll: false,
-            },
-      );
+    async (request: MemberAccountDetailRequest): Promise<void> => {
+      setReportState({
+        isLoading: true,
+        pdfData: undefined,
+        totalPages: 1,
+        currentPage: 1,
+      });
       try {
-        const response = await callApi(request, "VIEW", quiet);
+        const response = await callApi(request, "VIEW");
         const html = await getHtmlString(response);
         const pdfData = URL.createObjectURL(
           new Blob([html], { type: "text/html" }),
@@ -208,29 +186,17 @@ export default function MemberAccountDetailPage() {
         setLastRequest(request);
         setReportState({
           isLoading: false,
-          isSorting: false,
           pdfData,
           totalPages: 1,
           currentPage: 1,
-          shouldScroll: !quiet,
         });
-        if (!quiet) {
-          reset((prev) => ({ ...prev, memberId: null, memberName: "" }), {
-            keepValues: true,
-          });
-        }
+        reset((prev) => ({ ...prev, memberId: null, memberName: "" }), {
+          keepValues: true,
+        });
       } catch (err) {
         console.error("fetchReport error:", err);
-        if (quiet) {
-          setReportState((prev) => ({
-            ...prev,
-            isLoading: false,
-            isSorting: false,
-          }));
-        } else {
-          setReportState(INITIAL_STATE);
-          toast.error("Failed to load report.");
-        }
+        setReportState(INITIAL_STATE);
+        toast.error("Failed to load report.");
       }
     },
     [callApi, getHtmlString, reset],
@@ -239,7 +205,7 @@ export default function MemberAccountDetailPage() {
   const handleSortChange = useCallback(
     async (orderBy: string): Promise<void> => {
       if (!lastRequest) return;
-      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+      await fetchReport({ ...lastRequest, orderBy });
     },
     [lastRequest, fetchReport],
   );

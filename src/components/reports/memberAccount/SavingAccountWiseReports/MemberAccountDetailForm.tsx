@@ -7,7 +7,6 @@ import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
-import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -79,8 +78,7 @@ function MemberAccountDetailForm({
   onPageChange,
   onDownload,
 }: MemberAccountDetailFormProps) {
-  const { isLoading, isSorting, shouldScroll, pdfData, totalPages, currentPage } =
-    reportState;
+  const { isLoading, pdfData, totalPages, currentPage } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
   const [columnsExpanded, setColumnsExpanded] = useState(true);
@@ -88,10 +86,10 @@ function MemberAccountDetailForm({
   const userId = 160;
 
   useEffect(() => {
-    if (pdfData && reportRef.current && shouldScroll) {
+    if (pdfData && reportRef.current) {
       reportRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, shouldScroll]);
+  }, [pdfData]);
 
   const memberLookupConfig = useMemo(
     () => MemberLookupConfig<MemberAccountDetailFormValues>(),
@@ -298,7 +296,7 @@ function MemberAccountDetailForm({
               control={control}
               name="orderBy"
               reportKey="member-account-detail-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -333,7 +331,6 @@ function MemberAccountDetailForm({
         {/* ── Report iframe area (HTML srcDoc + client-side pagination) ───── */}
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -349,7 +346,6 @@ function MemberAccountDetailForm({
                 isHtml
                 totalPages={totalPages}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>

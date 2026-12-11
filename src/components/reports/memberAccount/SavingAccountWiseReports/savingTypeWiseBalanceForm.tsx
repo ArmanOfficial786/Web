@@ -304,7 +304,6 @@
 
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
-import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import React, { useRef } from "react";
@@ -362,8 +361,7 @@ function SavingTypeWiseBalanceForm({
   onPageChange,
   onDownload,
 }: SavingTypeWiseBalanceFormProps) {
-  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
-    reportState;
+  const { pdfData, isLoading, pagination } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
   const scrollToReport = () =>
@@ -544,7 +542,7 @@ function SavingTypeWiseBalanceForm({
               control={control}
               name="orderBy"
               reportKey="saving-type-wise-balance-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -578,7 +576,6 @@ function SavingTypeWiseBalanceForm({
 
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -593,7 +590,6 @@ function SavingTypeWiseBalanceForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>

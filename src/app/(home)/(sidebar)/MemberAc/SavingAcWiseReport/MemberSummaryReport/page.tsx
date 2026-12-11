@@ -24,8 +24,6 @@ export interface MemberSummaryFormValues extends Omit<
 export interface MemberSummaryResponseExtended {
   pdfData?: string;
   isLoading: boolean;
-  isSorting?: boolean;
-  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -104,33 +102,20 @@ export default function MemberSummaryPage() {
   );
 
   const callApi = useCallback(
-    (
-      request: MemberSummaryRequest,
-      format: string,
-      silentSuccess = false,
-    ) =>
-      memberAccountService.api.memberSummaryCreate(
-        request,
-        { format },
-        { silentSuccess },
-      ),
+    (request: MemberSummaryRequest, format: string) =>
+      memberAccountService.api.memberSummaryCreate(request, { format }),
     [],
   );
 
   const fetchReport = useCallback(
-    async (
-      request: MemberSummaryRequest,
-      options?: { quiet?: boolean },
-    ) => {
-      const quiet = options?.quiet ?? false;
+    async (request: MemberSummaryRequest) => {
       setReportState((prev) => {
-        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true, shouldScroll: false };
+        return { isLoading: true };
       });
 
       try {
-        const res = await callApi(request, "VIEW", quiet);
+        const res = await callApi(request, "VIEW");
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -146,22 +131,13 @@ export default function MemberSummaryPage() {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState((prev) => {
-          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-          return {
-            isLoading: false,
-            isSorting: false,
-            pdfData,
-            pagination,
-            shouldScroll: !quiet,
-          };
+        setReportState({
+          isLoading: false,
+          pdfData,
+          pagination,
         });
       } catch (err) {
-        setReportState((prev) =>
-          quiet
-            ? { ...prev, isLoading: false, isSorting: false }
-            : { isLoading: false },
-        );
+        setReportState({ isLoading: false });
         throw err;
       }
     },
@@ -205,7 +181,7 @@ export default function MemberSummaryPage() {
   const handleSortChange = useCallback(
     async (orderBy: string) => {
       if (!lastRequest) return;
-      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+      await fetchReport({ ...lastRequest, orderBy });
     },
     [lastRequest, fetchReport],
   );

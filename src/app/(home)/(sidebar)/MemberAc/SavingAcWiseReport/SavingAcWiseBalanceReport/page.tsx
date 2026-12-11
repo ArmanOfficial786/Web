@@ -22,8 +22,6 @@ import {
 export interface SavingAcWiseBalanceResponseExtended {
   pdfData?: string;
   isLoading: boolean;
-  isSorting?: boolean;
-  shouldScroll?: boolean;
   pagination?: Pagination;
 }
 
@@ -95,32 +93,19 @@ function SavingAcWiseBalancePage(): React.ReactElement {
   );
 
   const callApi = useCallback(
-    (
-      request: SavingAcWiseBalanceRequest,
-      format: string,
-      silentSuccess = false,
-    ) =>
-      memberAccountService.api.savingAcWiseBalanceReportCreate(
-        request,
-        { format },
-        { silentSuccess },
-      ),
+    (request: SavingAcWiseBalanceRequest, format: string) =>
+      memberAccountService.api.savingAcWiseBalanceReportCreate(request, { format }),
     [],
   );
 
   const fetchReport = useCallback(
-    async (
-      request: SavingAcWiseBalanceRequest,
-      options?: { quiet?: boolean },
-    ): Promise<void> => {
-      const quiet = options?.quiet ?? false;
+    async (request: SavingAcWiseBalanceRequest): Promise<void> => {
       setReportState((prev) => {
-        if (quiet) return { ...prev, isSorting: true };
         if (prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-        return { isLoading: true, shouldScroll: false };
+        return { isLoading: true };
       });
       try {
-        const res = await callApi(request, "VIEW", quiet);
+        const res = await callApi(request, "VIEW");
 
         const raw =
           (res.headers as Record<string, string>)["x-pagination"] ?? "";
@@ -136,22 +121,13 @@ function SavingAcWiseBalancePage(): React.ReactElement {
         const pdfData = URL.createObjectURL(blob);
 
         setLastRequest(request);
-        setReportState((prev) => {
-          if (quiet && prev.pdfData) URL.revokeObjectURL(prev.pdfData);
-          return {
-            isLoading: false,
-            isSorting: false,
-            pdfData,
-            pagination,
-            shouldScroll: !quiet,
-          };
+        setReportState({
+          isLoading: false,
+          pdfData,
+          pagination,
         });
       } catch {
-        setReportState((prev) => ({
-          ...prev,
-          isLoading: false,
-          isSorting: false,
-        }));
+        setReportState({ isLoading: false });
       }
     },
     [callApi],
@@ -204,7 +180,7 @@ function SavingAcWiseBalancePage(): React.ReactElement {
   const handleSortChange = useCallback(
     async (orderBy: string) => {
       if (!lastRequest) return;
-      await fetchReport({ ...lastRequest, orderBy }, { quiet: true });
+      await fetchReport({ ...lastRequest, orderBy });
     },
     [lastRequest, fetchReport],
   );

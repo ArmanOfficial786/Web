@@ -244,7 +244,6 @@ import {
   Box,
   Divider,
   Grid,
-  LinearProgress,
   Paper,
   Typography,
 } from "@mui/material";
@@ -290,8 +289,7 @@ function SavingAcWiseBalance({
   onPageChange,
   onDownload,
 }: SavingAcWiseBalanceProps) {
-  const { isLoading, isSorting, shouldScroll, pdfData, pagination } =
-    reportState;
+  const { isLoading, pdfData, pagination } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -299,10 +297,10 @@ function SavingAcWiseBalance({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading && shouldScroll) {
+    if (showReport && !isLoading) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading, shouldScroll]);
+  }, [pdfData, showReport, isLoading]);
 
   return (
     <>
@@ -411,7 +409,7 @@ function SavingAcWiseBalance({
               control={control}
               name="orderBy"
               reportKey="saving-wise-balance-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -500,7 +498,6 @@ function SavingAcWiseBalance({
 
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -515,7 +512,6 @@ function SavingAcWiseBalance({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>

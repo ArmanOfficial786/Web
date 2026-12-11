@@ -3,7 +3,6 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
-import LinearProgress from "@mui/material/LinearProgress";
 import Typography from "@mui/material/Typography";
 import React, { useEffect, useRef } from "react";
 import type {
@@ -59,16 +58,15 @@ function MemberSummaryForm({
   onPageChange,
   onDownload,
 }: MemberSummaryFormProps) {
-  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
-    reportState;
+  const { pdfData, isLoading, pagination } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (showReport && !isLoading && shouldScroll) {
+    if (showReport && !isLoading) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading, shouldScroll]);
+  }, [pdfData, showReport, isLoading]);
 
   return (
     <>
@@ -204,7 +202,7 @@ function MemberSummaryForm({
               control={control}
               name="orderBy"
               reportKey="member-summary-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -235,7 +233,6 @@ function MemberSummaryForm({
 
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={pagination?.currentPage ?? 1}
@@ -250,7 +247,6 @@ function MemberSummaryForm({
                 page={pagination?.currentPage ?? 1}
                 totalPages={pagination?.totalPages ?? 1}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>

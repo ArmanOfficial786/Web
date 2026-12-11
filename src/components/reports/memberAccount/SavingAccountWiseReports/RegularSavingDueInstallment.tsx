@@ -19,7 +19,6 @@ import FieldRow from "@/utilis/FieldRow";
 import {
   Box,
   Divider,
-  LinearProgress,
   Paper,
   TextField,
   Typography,
@@ -78,8 +77,7 @@ function RegularSavingDueInstallment({
   onPageChange,
   onDownload,
 }: RegularSavingDueInstallmentProps) {
-  const { isLoading, isSorting, shouldScroll, pdfData, pagination } =
-    reportState;
+  const { isLoading, pdfData, pagination } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -87,10 +85,10 @@ function RegularSavingDueInstallment({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading && shouldScroll) {
+    if (showReport && !isLoading) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading, shouldScroll]);
+  }, [pdfData, showReport, isLoading]);
 
   return (
     <>
@@ -208,7 +206,7 @@ function RegularSavingDueInstallment({
               control={control}
               name="orderBy"
               reportKey="regular-saving-due-installment-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -266,7 +264,6 @@ function RegularSavingDueInstallment({
 
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -281,7 +278,6 @@ function RegularSavingDueInstallment({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>

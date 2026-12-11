@@ -3,7 +3,6 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
-import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -64,8 +63,7 @@ function DepositWithdrawMaxAmountRangeForm({
   onPageChange,
   onDownload,
 }: DepositWithdrawMaxAmountRangeFormProps) {
-  const { pdfData, isLoading, isSorting, shouldScroll, pagination } =
-    reportState;
+  const { pdfData, isLoading, pagination } = reportState;
   const showReport = Boolean(pdfData);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -73,10 +71,10 @@ function DepositWithdrawMaxAmountRangeForm({
   const totalPages = pagination?.totalPages ?? 1;
 
   useEffect(() => {
-    if (showReport && !isLoading && shouldScroll) {
+    if (showReport && !isLoading) {
       reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [pdfData, showReport, isLoading, shouldScroll]);
+  }, [pdfData, showReport, isLoading]);
 
   return (
     <>
@@ -173,7 +171,7 @@ function DepositWithdrawMaxAmountRangeForm({
               control={control}
               name="orderBy"
               reportKey="deposit-withdraw-max-amount-range-report"
-              disabled={isLoading || isSorting}
+              disabled={isLoading}
               onSelectionChange={(value) => void onSortChange(value)}
             />
           </Box>
@@ -204,7 +202,6 @@ function DepositWithdrawMaxAmountRangeForm({
 
         {showReport && (
           <>
-            {isSorting && <LinearProgress />}
             <ReportNavigation
               pdfData={pdfData ?? ""}
               currentPage={currentPage}
@@ -219,7 +216,6 @@ function DepositWithdrawMaxAmountRangeForm({
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
-                autoScroll={shouldScroll}
               />
             </Box>
           </>
